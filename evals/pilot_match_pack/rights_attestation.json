@@ -1,0 +1,32 @@
+{
+  "schema_version": "rights_attestations.v1",
+  "attestation": {
+    "id": "rat_pilot_metrica_g2",
+    "org_id": "org_pilot_gaffer_demo",
+    "asset_id": "ast_pilot_metrica_g2_events",
+    "asserted_by": "00000000-0000-4000-8000-000000000001",
+    "source_type": "open_dataset",
+    "licence_ref": "https://github.com/metrica-sports/sample-data (Public sample data; source acknowledged: Metrica Sports)",
+    "notes": "Anonymized open football sample dataset; zero PII; zero broadcast copyright material; cleared for CI, benchmark, and non-resale demo use.",
+    "tracking_data_permitted": true,
+    "commercial_resale_permitted": false,
+    "expires_at": null,
+    "created_at": "2026-11-28T12:00:00Z"
+  },
+  "asset": {
+    "id": "ast_pilot_metrica_g2_events",
+    "org_id": "org_pilot_gaffer_demo",
+    "match_id": "mtc_pilot_metrica_g2",
+    "kind": "open_event_tracking_sample",
+    "storage_key": "evals/pilot_match_pack/source/Sample_Game_2_RawEventsData.csv",
+    "sha256": "edf31a18599265b77a8baf150f2ce6d89456fb0324b62ea7a391229657a619ba",
+    "bytes": 153897,
+    "mime": "text/csv",
+    "status": "verified"
+  },
+  "derived_artifact_sha256": {
+    "events_expected.json": "ba91d28413428ea018a77f1e2944d873498c69bdc4838ecfe4e6d7401804b793",
+    "clips_manifest.json": "654fce80c50590a64cf00ea85dca4fc47608a616a8f50d729a50c806ffa1ce89",
+    "metrics_computed.json": "74e27992576f19437b5ff14ec455ca2746ad6a7e4f135fa35d353278de362b7e"
+  }
+}

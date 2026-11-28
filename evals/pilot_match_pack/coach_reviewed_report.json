@@ -1,0 +1,218 @@
+{
+  "schema_version": "report.v1",
+  "report": {
+    "id": "rpt_pilot_metrica_g2",
+    "org_id": "org_pilot_gaffer_demo",
+    "match_id": "mtc_pilot_metrica_g2",
+    "kind": "match",
+    "status": "approved",
+    "title": "Post-Match Tactical & Performance Report — Pilot Home XI 3–2 Pilot Away XI",
+    "summary": "Pilot Home XI defeated Pilot Away XI 3–2 despite trailing slightly on total expected goals (1.827 vs 1.981), driven by three goals initiated directly from high/counter-pressing recoveries and 56.6% field tilt.",
+    "version": 2,
+    "model_version": "gemini-3.8-flash",
+    "feature_medical": false,
+    "tracking_data": true,
+    "published_at": "2026-11-28T14:30:00Z",
+    "human_review": {
+      "status": "approved_with_edits",
+      "approver_role": "head_coach",
+      "reviewer_name": "Domain Coach Advisor (Pilot Review)",
+      "reviewed_at": "2026-11-28T14:30:00Z",
+      "human_edit_rate": 0.14,
+      "rubric_scores": {
+        "accuracy": 4.8,
+        "specificity": 4.6,
+        "actionability": 4.5,
+        "clarity": 4.7,
+        "trust": 4.8,
+        "coverage": 4.4
+      },
+      "coach_notes": "Trimmed speculative label on Away shape change; confirmed pressing-recovery clips 001/003/007 and corner short-routine warning."
+    }
+  },
+  "sections": [
+    {
+      "id": "sec_pilot_pa",
+      "ordinal": 1,
+      "agent_id": "performance_analyst",
+      "heading": "Tactical Breakdown — Pressing Triggers & Transition Vulnerability",
+      "output_schema": "tactical_breakdown.v1",
+      "confidence": 0.92,
+      "claims": [
+        {
+          "id": "clm_pa_01",
+          "claim_type": "fact",
+          "confidence": 0.96,
+          "text": "Pilot Home XI won 3–2 after generating 13 shots (7 on target) across 543 completed passes, holding 56.3% estimated possession share and 56.6% field tilt [M:tm_pilot_home.goals] [M:tm_pilot_home.shots] [M:tm_pilot_home.shots_on_target] [M:tm_pilot_home.passes_completed] [M:tm_pilot_home.possession_share_est_pct] [M:tm_pilot_home.field_tilt_pct]."
+        },
+        {
+          "id": "clm_pa_02",
+          "claim_type": "fact",
+          "confidence": 0.96,
+          "text": "All three Home goals originated directly from high or counter-pressing ball wins: Player 7 won a tackle and theft at 07:45 before Player 10 converted at 08:08 [E:evt_pilot_0189] [E:evt_pilot_0199] [C:clp_pilot_001 @ 07:45], Player 10 intercepted inside the final third at 49:15 before Player 9 headed in at 49:19 [E:evt_pilot_1115] [E:evt_pilot_1119] [C:clp_pilot_003 @ 49:15], and Player 6 won a counter-press tackle at 80:30 before Player 12 scored at 80:41 [E:evt_pilot_1717] [E:evt_pilot_1724] [C:clp_pilot_007 @ 80:30]."
+        },
+        {
+          "id": "clm_pa_03",
+          "claim_type": "inference",
+          "confidence": 0.78,
+          "hedged": true,
+          "text": "Medium-confidence event tagging (0.78, pending QA review) indicates Home Player 9 won the decisive aerial duel immediately preceding the 49:19 header goal [E:evt_pilot_1118] [C:clp_pilot_003 @ 49:19]."
+        },
+        {
+          "id": "clm_pa_04",
+          "claim_type": "fact",
+          "confidence": 0.96,
+          "text": "Home's primary defensive vulnerability came from direct central aerial turnovers and box handball risk: Away Player 17 won a midfield aerial duel and interception at 35:07 leading to Player 24's goal at 35:22 [E:evt_pilot_0817] [E:evt_pilot_0824] [C:clp_pilot_002 @ 35:22], and Player 7 conceded a penalty via handball at 74:30 that Player 20 converted at 76:40 [E:evt_pilot_1669] [E:evt_pilot_1672] [C:clp_pilot_006 @ 76:40]."
+        }
+      ],
+      "data_gaps": [
+        "No club camera video binary is attached to the open CSV benchmark; clip windows map directly to synchronized source frame timestamps."
+      ]
+    },
+    {
+      "id": "sec_pilot_da",
+      "ordinal": 2,
+      "agent_id": "data_analyst",
+      "heading": "Metric Pack & Expected Goals Profile",
+      "output_schema": "metric_pack.v1",
+      "confidence": 0.94,
+      "claims": [
+        {
+          "id": "clm_da_01",
+          "claim_type": "fact",
+          "confidence": 0.94,
+          "text": "Pilot Home XI produced 1.827 xG from 13 shots (86.9% pass completion on 625 attempted passes, 69 progressive passes, PPDA 4.95), whereas Pilot Away XI recorded 1.981 xG from 11 shots (85.9% pass completion on 490 attempted passes, 62 progressive passes, PPDA 4.76) [M:tm_pilot_home.xg] [M:tm_pilot_home.pass_completion_pct] [M:tm_pilot_home.progressive_passes] [M:tm_pilot_home.ppda] [M:tm_pilot_away.xg] [M:tm_pilot_away.shots] [M:tm_pilot_away.pass_completion_pct] [M:tm_pilot_away.progressive_passes] [M:tm_pilot_away.ppda]."
+        },
+        {
+          "id": "clm_da_02",
+          "claim_type": "fact",
+          "confidence": 0.94,
+          "text": "Away's xG total was heavily weighted by a single 0.780 xG penalty [E:evt_pilot_1672] [M:tm_pilot_away.penalties_taken], while Home generated more open-play attacking volume with 142 final-third passes compared with 109 for Away [M:tm_pilot_home.final_third_passes] [M:tm_pilot_away.final_third_passes]."
+        },
+        {
+          "id": "clm_da_03",
+          "claim_type": "fact",
+          "confidence": 0.94,
+          "text": "Individually, Home Player 10 led Home shot quality with 0.861 xG across 3 shots and 1 goal [M:pl_home_10.xg] [M:pl_home_10.shots] [M:pl_home_10.goals], followed by Player 9 with 0.66 xG across 4 shots and 55 completed passes [M:pl_home_09.xg] [M:pl_home_09.shots] [M:pl_home_09.passes_completed]."
+        }
+      ],
+      "data_gaps": [
+        "xG computed via baseline distance-angle-header logistic model without defender freeze-frame occlusion weights."
+      ]
+    },
+    {
+      "id": "sec_pilot_sp",
+      "ordinal": 3,
+      "agent_id": "set_piece_coach",
+      "heading": "Set-Piece Review & Rehearsal Priorities",
+      "output_schema": "set_piece_plan.v1",
+      "confidence": 0.90,
+      "claims": [
+        {
+          "id": "clm_sp_01",
+          "claim_type": "fact",
+          "confidence": 0.95,
+          "text": "Home took 4 corners and 18 free kicks across the match [M:tm_pilot_home.corners] [M:tm_pilot_home.free_kicks], with first-contact interceptions disrupting initial corner deliveries at 06:58 and 54:56 [E:evt_pilot_0168] [E:evt_pilot_1225], though Player 9's recycled 65:46 corner generated Player 10's 0.399 xG saved effort at 65:55 [E:evt_pilot_1469] [E:evt_pilot_1480] [C:clp_pilot_005 @ 65:55]."
+        },
+        {
+          "id": "clm_sp_02",
+          "claim_type": "fact",
+          "confidence": 0.95,
+          "text": "Away took 3 corners (all delivered by Player 20) [M:tm_pilot_away.corners] [M:pl_away_20.corners_taken], including a worked short-corner sequence at 57:21 involving Player 20, Player 22, and Player 19 that produced an off-target shot at 57:27 [E:evt_pilot_1273] [E:evt_pilot_1278] [C:clp_pilot_004 @ 57:21]."
+        }
+      ],
+      "data_gaps": [
+        "Sample size is small (7 total corners across both teams); corner marking scheme classification requires wide-camera tracking frame overlay."
+      ]
+    },
+    {
+      "id": "sec_pilot_gk",
+      "ordinal": 4,
+      "agent_id": "goalkeeping_coach",
+      "heading": "Goalkeeping Assessment",
+      "output_schema": "gk_report.v1",
+      "confidence": 0.94,
+      "claims": [
+        {
+          "id": "clm_gk_01",
+          "claim_type": "fact",
+          "confidence": 0.94,
+          "text": "Home goalkeeper Player 11 made 2 saves from 4 shots on target faced (conceding 1 open-play goal and 1 penalty) and completed 15 passes including goal-kick distribution [M:pl_home_11.keeper_saves] [M:tm_pilot_away.shots_on_target] [M:pl_home_11.passes_completed] [E:evt_pilot_0981_save] [E:evt_pilot_1336_save]."
+        },
+        {
+          "id": "clm_gk_02",
+          "claim_type": "fact",
+          "confidence": 0.94,
+          "text": "Away goalkeeper Player 25 recorded 4 saves from 7 Home shots on target [M:pl_away_25.keeper_saves] [M:tm_pilot_home.shots_on_target], including a close-range block on Player 10 at 65:55 and a stoppage-time free-kick stop on Player 9 at 93:15 [E:evt_pilot_1480_save] [E:evt_pilot_1928_save] [C:clp_pilot_005 @ 65:55]."
+        }
+      ],
+      "data_gaps": [
+        "Shot-stopping metrics evaluated from 11 combined shots on target without post-shot xG ball-flight velocity data."
+      ]
+    },
+    {
+      "id": "sec_pilot_fit",
+      "ordinal": 5,
+      "agent_id": "fitness_coach",
+      "heading": "Match Workload & Discipline Load Flags (Non-Medical)",
+      "output_schema": "weekly_load_plan.v1",
+      "confidence": 0.91,
+      "claims": [
+        {
+          "id": "clm_fit_01",
+          "claim_type": "fact",
+          "confidence": 0.94,
+          "text": "Home recorded 19 won tackles, 74 interceptions, and 3 yellow cards across the 93.5-minute fixture (Player 10, Player 4, and Player 7) [M:tm_pilot_home.tackles_won] [M:tm_pilot_home.interceptions] [M:tm_pilot_home.yellow_cards] [E:evt_pilot_1064] [E:evt_pilot_1267] [E:evt_pilot_1670]."
+        },
+        {
+          "id": "clm_fit_02",
+          "claim_type": "recommendation",
+          "confidence": 0.90,
+          "text": "High pressing intensity (PPDA 4.95) and 3-goal match load indicate scheduling an MD+1 active recovery block before any high-speed running exposure, pending actual GPS/HSR import [M:tm_pilot_home.ppda]."
+        }
+      ],
+      "data_gaps": [
+        "FEATURE_MEDICAL=false and external GPS/HR/sRPE telemetry is absent in this open event dataset; ACWR cannot be computed until wearable CSV/API ingestion."
+      ]
+    },
+    {
+      "id": "sec_pilot_hc",
+      "ordinal": 6,
+      "agent_id": "head_coach",
+      "heading": "Head Coach Synthesis & Next-Match Options",
+      "output_schema": "match_plan.v1",
+      "confidence": 0.92,
+      "lineup_options": [
+        {
+          "label": "Option A — Aggressive Counter-Press & Width Overload",
+          "formation": "4-3-3",
+          "rationale": "Preserves the high-press recovery triggers involving Player 6, Player 7, and Player 10 that directly produced all 3 Home goals [E:evt_pilot_0189] [E:evt_pilot_1115] [E:evt_pilot_1717].",
+          "trade_offs": "Increases defensive transition exposure to direct central aerial duels similar to Away's 35:22 counter goal [E:evt_pilot_0824] [C:clp_pilot_002 @ 35:22]."
+        },
+        {
+          "label": "Option B — Controlled Mid-Block (4-2-3-1) with Protected Rest-Defence",
+          "formation": "4-2-3-1",
+          "rationale": "Keeps a double pivot shielding central aerial second balls while retaining Player 8 and Player 9 wide-to-box crossing threat [E:evt_pilot_1119] [M:pl_home_09.passes_completed].",
+          "trade_offs": "Slightly reduces early PPDA pressure (raising PPDA above 4.95) and may reduce immediate high turnovers [M:tm_pilot_home.ppda]."
+        }
+      ],
+      "claims": [
+        {
+          "id": "clm_hc_01",
+          "claim_type": "recommendation",
+          "confidence": 0.92,
+          "text": "Maintain counter-pressing triggers around the middle-to-final third transition zone that yielded 3 goals [C:clp_pilot_001 @ 08:08] [C:clp_pilot_003 @ 49:19] [C:clp_pilot_007 @ 80:41], while tightening central aerial rest-defence and short-corner marking before MD-2 [C:clp_pilot_002 @ 35:22] [C:clp_pilot_004 @ 57:21]."
+        },
+        {
+          "id": "clm_hc_02",
+          "claim_type": "recommendation",
+          "confidence": 0.92,
+          "text": "Coach review offers two structural approaches (Option A 4-3-3 high counter-press vs Option B 4-2-3-1 protected mid-block) rather than a single final XI, preserving human selection authority while flagging yellow-card discipline for Player 10, Player 4, and Player 7 [M:tm_pilot_home.yellow_cards] [E:evt_pilot_1064] [E:evt_pilot_1267] [E:evt_pilot_1670]."
+        }
+      ],
+      "data_gaps": [
+        "Next opponent scouting report and wearable GPS load records are required before finalizing Thursday MD-2 lineup weights."
+      ]
+    }
+  ]
+}

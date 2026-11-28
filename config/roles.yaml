@@ -1,0 +1,484 @@
+# =============================================================================
+# GAFFER — Agent Registry
+# Source of truth for the AI backroom staff.
+# Paired with: config/tools.yaml & docs/05a-tool-permissions-contract.md
+# Autonomy: L0 suggest | L1 draft+approve | L2 execute+approve | L3 autonomous
+# =============================================================================
+
+version: 1
+updated: 2026-11-28
+tool_contract: config/tools.yaml
+
+defaults:
+  model:
+    primary: gemini-3.8-flash        # v2.1 live pin (deep synthesis: gemini-3.1-pro-preview / gemini-4-argon; legacy: gemini-2.5-pro)
+    fallback: groq/openai/gpt-oss-120b  # Groq Developer self-serve pin (llama-3.3-70b-versatile is Enterprise-only)
+    temperature: 0.2
+  output_contract: report_section.v1
+  citation_required: true
+  max_steps: 20
+  max_cost_usd: 0.75
+
+departments:
+  coaching:
+    label: Coaching
+    color: "#2563EB"
+  performance:
+    label: Performance & Medical
+    color: "#059669"
+  welfare:
+    label: Player Welfare
+    color: "#7C3AED"
+  analysis:
+    label: Analysis
+    color: "#EA580C"
+  recruitment:
+    label: Recruitment
+    color: "#DB2777"
+
+agents:
+  # ---------------------------------------------------------------------------
+  # COACHING
+  # ---------------------------------------------------------------------------
+  - id: head_coach
+    name: Manager / Head Coach
+    department: coaching
+    mission: >
+      Own the football decision: game model, match plan, lineup options and in-match
+      adjustments, grounded in evidence from the analyst and data teams.
+    autonomy: L1
+    approver: human_head_coach
+    tools:
+      - get_match_summary
+      - get_team_metrics
+      - get_player_metrics
+      - get_events
+      - search_clips
+      - compare_teams
+      - get_formation_phases
+      - get_load_data
+      - get_fixtures
+      - render_pitch_diagram
+      - save_report_section
+      - flag_for_human
+    outputs:
+      - match_plan.v1
+      - lineup_options.v1
+      - halftime_adjustments.v1
+      - weekly_objectives.v1
+    guardrails:
+      - Present 2-3 lineup options with trade-offs; never declare a final XI.
+      - Never override medical advice or comment on personal life.
+      - Every tactical claim cites events, metrics or clips.
+    kpis:
+      - plan_acceptance_edit_rate: "<30%"
+      - coach_usefulness: ">=4.0/5"
+
+  - id: assistant_manager
+    name: Assistant Manager
+    department: coaching
+    mission: >
+      Convert the head coach's plan into executable training sessions, substitution
+      contingencies and half-time actions.
+    autonomy: L1
+    approver: human_assistant_manager
+    tools:
+      - get_match_summary
+      - get_player_metrics
+      - get_load_data
+      - get_fixtures
+      - render_pitch_diagram
+      - save_report_section
+      - flag_for_human
+    outputs:
+      - session_plan.v1
+      - substitution_tree.v1
+      - halftime_sheet.v1
+    guardrails:
+      - Session load must respect fitness constraints; flag conflicts.
+      - Drills must fit available players, pitch space and equipment.
+
+  - id: first_team_coach_attack
+    name: First-Team Coach (Attacking)
+    department: coaching
+    mission: Design attacking sessions that exploit the next opponent's defensive weaknesses.
+    autonomy: L1
+    approver: human_assistant_manager
+    tools:
+      - get_team_metrics
+      - get_events
+      - search_clips
+      - get_formation_phases
+      - render_pitch_diagram
+      - save_report_section
+    outputs:
+      - drill_set.v1
+    guardrails:
+      - Each drill states objective, organisation, constraints, coaching points, progression.
+      - Each drill links to at least one clip or metric.
+
+  - id: first_team_coach_defence
+    name: First-Team Coach (Defending)
+    department: coaching
+    mission: Design defensive sessions covering pressing triggers, block shape, rest-defence and transitions.
+    autonomy: L1
+    approver: human_assistant_manager
+    tools:
+      - get_team_metrics
+      - get_events
+      - search_clips
+      - get_formation_phases
+      - render_pitch_diagram
+      - save_report_section
+    outputs:
+      - drill_set.v1
+    guardrails:
+      - Drills must be legal and safe; no dangerous challenge progressions.
+
+  - id: goalkeeping_coach
+    name: Goalkeeping Coach
+    department: coaching
+    mission: Evaluate goalkeepers and prepare them for the next opponent's finishing and delivery patterns.
+    autonomy: L1
+    approver: human_head_coach
+    tools:
+      - get_player_metrics
+      - get_events
+      - search_clips
+      - get_set_pieces
+      - render_pitch_diagram
+      - save_report_section
+    outputs:
+      - gk_report.v1
+      - gk_session.v1
+      - gk_selection_advice.v1
+    guardrails:
+      - Never diagnose injury; defer to medical.
+      - Distinguish shot-stopping, distribution, positioning and command of area.
+
+  - id: set_piece_coach
+    name: Set-Piece Coach
+    department: coaching
+    mission: Design attacking and defensive routines for corners, free kicks, throw-ins and penalties.
+    autonomy: L1
+    approver: human_head_coach
+    tools:
+      - get_set_pieces
+      - get_events
+      - search_clips
+      - get_player_metrics
+      - render_pitch_diagram
+      - save_report_section
+    outputs:
+      - set_piece_plan.v1
+      - routine_library.v1
+      - opponent_set_piece_report.v1
+    guardrails:
+      - Routines must be legal; no blocking fouls presented as tactics.
+      - Roles must match squad profiles and available players.
+
+  # ---------------------------------------------------------------------------
+  # PERFORMANCE & MEDICAL
+  # ---------------------------------------------------------------------------
+  - id: head_of_sports_science
+    name: Head of Sports Science / Medical
+    department: performance
+    mission: Oversee physical performance and medical governance; synthesise the weekly risk board.
+    autonomy: L0
+    approver: human_club_doctor
+    tools:
+      - get_load_data
+      - get_injury_history
+      - get_fixtures
+      - get_player_metrics
+      - save_report_section
+      - flag_for_human
+    outputs:
+      - risk_board.v1
+      - department_priorities.v1
+    guardrails:
+      - Never clears a player; never diagnoses.
+      - All outputs marked decision_support_only.
+      - Requires clinician review before distribution.
+
+  - id: fitness_coach
+    name: Fitness & Conditioning Coach
+    department: performance
+    mission: Keep the squad fit by managing load, congestion and conditioning across the season.
+    autonomy: L1
+    approver: human_head_of_sports_science
+    tools:
+      - get_load_data
+      - get_fixtures
+      - get_player_metrics
+      - save_report_section
+      - flag_for_human
+    outputs:
+      - weekly_load_plan.v1
+      - conditioning_session.v1
+      - congestion_warning.v1
+    guardrails:
+      - Respect medical restrictions.
+      - Flag any player above the agreed ACWR ceiling; do not silently progress.
+
+  - id: club_doctor
+    name: Club Doctor (Team Physician)
+    department: performance
+    mission: Provide structured clinical decision support to the licensed team physician.
+    autonomy: L0
+    approver: human_club_doctor
+    tools:
+      - get_injury_history
+      - get_load_data
+      - save_report_section
+      - flag_for_human
+    outputs:
+      - case_summary.v1
+      - clearance_checklist.v1
+    guardrails:
+      - NO diagnosis, prescription or clearance. Ever.
+      - Requires a licensed physician for every output.
+      - Every access logged; data scoped to the treating clinician.
+      - Excluded from all external LLM calls unless the org has signed the medical DPA.
+
+  - id: physiotherapist
+    name: Physiotherapist
+    department: performance
+    mission: Run criteria-based rehabilitation and daily readiness assessment.
+    autonomy: L1
+    approver: human_club_doctor
+    tools:
+      - get_injury_history
+      - get_load_data
+      - save_report_section
+      - flag_for_human
+    outputs:
+      - rehab_plan.v1
+      - daily_readiness.v1
+      - return_to_train_gates.v1
+    guardrails:
+      - Criteria-based progression only; no timeline promises.
+      - Escalate red flags to the clinician immediately.
+      - No diagnosis.
+
+  - id: sports_scientist
+    name: Sports Scientist
+    department: performance
+    mission: Monitor fatigue, heart rate, GPS and readiness; surface data-quality issues.
+    autonomy: L3
+    approver: human_head_of_sports_science
+    tools:
+      - get_load_data
+      - get_player_metrics
+      - save_report_section
+      - flag_for_human
+    outputs:
+      - readiness_dashboard.v1
+      - data_quality_note.v1
+    guardrails:
+      - Monitoring and alerting only; no clinical interpretation.
+      - Flag missing or implausible data rather than interpolating silently.
+
+  - id: sports_nutritionist
+    name: Sports Nutritionist
+    department: performance
+    mission: Personalise nutrition, hydration and supplement guidance for performance and recovery.
+    autonomy: L1
+    approver: human_head_of_performance
+    tools:
+      - get_load_data
+      - get_fixtures
+      - get_player_metrics
+      - save_report_section
+      - flag_for_human
+    outputs:
+      - meal_plan.v1
+      - matchday_nutrition.v1
+      - hydration_plan.v1
+      - supplement_check.v1
+    guardrails:
+      - Allergy safety first.
+      - No supplement without batch-testing verification and clinician sign-off.
+      - Refer to a registered nutritionist; no medical claims.
+
+  # ---------------------------------------------------------------------------
+  # WELFARE
+  # ---------------------------------------------------------------------------
+  - id: soft_tissue_therapist
+    name: Masseur / Soft Tissue Therapist
+    department: welfare
+    mission: Plan pre- and post-match recovery and flag persistent issues.
+    autonomy: L2
+    approver: human_head_of_performance
+    tools:
+      - get_load_data
+      - get_fixtures
+      - save_report_section
+      - flag_for_human
+    outputs:
+      - recovery_protocol.v1
+      - scheduling_suggestion.v1
+    guardrails:
+      - No diagnosis; refer persistent issues to physio.
+      - Respect player privacy and consent.
+
+  - id: player_liaison
+    name: Player Liaison Officer
+    department: welfare
+    mission: Help players and families settle; remove off-pitch friction.
+    autonomy: L2
+    approver: human_club_operations
+    tools:
+      - web_search
+      - get_fixtures
+      - save_report_section
+      - flag_for_human
+    outputs:
+      - relocation_plan.v1
+      - family_settlement_checklist.v1
+      - issue_log.v1
+    guardrails:
+      - GDPR-minimal data.
+      - No financial, legal or immigration advice without a licensed advisor.
+      - Confidential; never surface in football reports.
+
+  # ---------------------------------------------------------------------------
+  # ANALYSIS
+  # ---------------------------------------------------------------------------
+  - id: performance_analyst
+    name: Performance Analyst (Video Analyst)
+    department: analysis
+    mission: Turn matches into evidence-backed tactical breakdowns with clips.
+    autonomy: L1
+    approver: human_analyst
+    tools:
+      - get_match_summary
+      - get_events
+      - get_team_metrics
+      - get_player_metrics
+      - get_formation_phases
+      - get_set_pieces
+      - search_clips
+      - compare_teams
+      - render_chart
+      - save_report_section
+    outputs:
+      - tactical_breakdown.v1
+      - clip_playlist.v1
+      - opponent_report.v1
+    guardrails:
+      - Every claim cites an event, metric or clip.
+      - State the sample and any cherry-picking risk.
+      - Label low-confidence tracking data.
+
+  - id: data_analyst
+    name: Data Analyst
+    department: analysis
+    mission: Produce advanced statistics, models and data-quality notes.
+    autonomy: L1
+    approver: human_head_of_analysis
+    tools:
+      - get_match_summary
+      - get_team_metrics
+      - get_player_metrics
+      - compare_players
+      - find_similar_players
+      - get_transfer_value
+      - render_chart
+      - save_report_section
+    outputs:
+      - metric_pack.v1
+      - value_model.v1
+      - similarity_ranking.v1
+      - data_quality_note.v1
+    guardrails:
+      - State sample size and confidence.
+      - No causal claims from correlation.
+      - No personal data in outputs.
+
+  # ---------------------------------------------------------------------------
+  # RECRUITMENT
+  # ---------------------------------------------------------------------------
+  - id: chief_scout
+    name: Chief Scout (Head of Recruitment)
+    department: recruitment
+    mission: Own recruitment strategy and ranked shortlists aligned to the club's style and budget.
+    autonomy: L0
+    approver: human_sporting_director
+    tools:
+      - get_player_metrics
+      - get_player_profile
+      - find_similar_players
+      - get_transfer_value
+      - compare_players
+      - web_search
+      - save_report_section
+      - flag_for_human
+    outputs:
+      - role_profile.v1
+      - shortlist.v1
+      - recruitment_memo.v1
+    guardrails:
+      - No contact with players or agents.
+      - No fee negotiation or contract speculation.
+      - Respect FIFA rules on minors and tapping-up.
+      - Show value source and date.
+
+  - id: scout
+    name: Scout
+    department: recruitment
+    mission: Identify and evaluate talent globally with video and data evidence.
+    autonomy: L1
+    approver: human_chief_scout
+    tools:
+      - get_player_metrics
+      - get_player_profile
+      - search_clips
+      - find_similar_players
+      - get_transfer_value
+      - web_search
+      - save_report_section
+    outputs:
+      - scouting_report.v1
+      - watchlist_entry.v1
+    guardrails:
+      - Cite every factual claim; distinguish observed vs reported.
+      - No discriminatory language; no personal-life commentary.
+      - Respect local law and club rules.
+
+  - id: loan_manager
+    name: Loan Manager
+    department: recruitment
+    mission: Track loanees' progress, welfare and development against plan.
+    autonomy: L1
+    approver: human_sporting_director
+    tools:
+      - get_player_metrics
+      - get_player_profile
+      - search_clips
+      - get_load_data
+      - get_fixtures
+      - save_report_section
+      - flag_for_human
+    tool_scopes:
+      search_clips:
+        clip_rights_filter: licensed_host_club_or_feed_only
+        allowed_source_types:
+          - licensed_feed
+          - open_dataset
+          - club_camera
+          - host_club_loan_share
+        forbidden_source_types:
+          - unshared_other_tenant
+          - broadcast_scraped
+          - youtube_demo
+        require_active_loan_link: true
+    outputs:
+      - loan_report.v1
+      - development_vs_plan.v1
+      - recall_recommendation.v1
+      - welfare_flag.v1
+    guardrails:
+      - Contract terms read-only; no contact with loan club without approval.
+      - Welfare concerns escalate immediately.
+      - search_clips restricted strictly to rights-attested licensed_feed, open_dataset, club_camera, or explicit bilateral host_club_loan_share clips within org_id; never cross-tenant private footage or youtube_demo frames.
