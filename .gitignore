@@ -16,6 +16,7 @@ venv/
 node_modules/
 apps/web/.next/
 apps/web/out/
+apps/web/src/data/*.json
 *.tsbuildinfo
 
 # Local media / models / logs

@@ -36,7 +36,7 @@ jobs:
         run: |
           if [ -f apps/web/package.json ]; then
             cd apps/web
-            npm ci
+            npm install --no-audit --no-fund
             npm run typecheck
             npm run build
           fi
