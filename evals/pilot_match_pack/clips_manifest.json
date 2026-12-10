@@ -1,0 +1,168 @@
+{
+  "schema_version": "clips.v1",
+  "match_id": "mtc_pilot_metrica_g2",
+  "org_id": "org_pilot_gaffer_demo",
+  "clips": [
+    {
+      "id": "clp_pilot_001",
+      "org_id": "org_pilot_gaffer_demo",
+      "match_id": "mtc_pilot_metrica_g2",
+      "event_id": "evt_pilot_0199",
+      "start_ms": 465000,
+      "end_ms": 491000,
+      "duration_ms": 26000,
+      "storage_key": "org_pilot_gaffer_demo/matches/mtc_pilot_metrica_g2/clips/clp_pilot_001.mp4",
+      "rights_source_type": "open_dataset",
+      "tags": [
+        "goal",
+        "high_press",
+        "cross",
+        "home_goal_1"
+      ],
+      "narrative": "Player7 tackle/recovery at 07:45 initiates 8-pass sequence finished by Player10 from Player1 cross at 08:08."
+    },
+    {
+      "id": "clp_pilot_002",
+      "org_id": "org_pilot_gaffer_demo",
+      "match_id": "mtc_pilot_metrica_g2",
+      "event_id": "evt_pilot_0824",
+      "start_ms": 2107000,
+      "end_ms": 2126000,
+      "duration_ms": 19000,
+      "storage_key": "org_pilot_gaffer_demo/matches/mtc_pilot_metrica_g2/clips/clp_pilot_002.mp4",
+      "rights_source_type": "open_dataset",
+      "tags": [
+        "goal",
+        "transition",
+        "away_goal_1"
+      ],
+      "narrative": "Away aerial duel win by Player17 at 35:07 triggers 5-pass counter finished by Player24 at 35:22."
+    },
+    {
+      "id": "clp_pilot_003",
+      "org_id": "org_pilot_gaffer_demo",
+      "match_id": "mtc_pilot_metrica_g2",
+      "event_id": "evt_pilot_1119",
+      "start_ms": 2954000,
+      "end_ms": 2963000,
+      "duration_ms": 9000,
+      "storage_key": "org_pilot_gaffer_demo/matches/mtc_pilot_metrica_g2/clips/clp_pilot_003.mp4",
+      "rights_source_type": "open_dataset",
+      "tags": [
+        "goal",
+        "counter_press",
+        "header",
+        "home_goal_2"
+      ],
+      "narrative": "Player10 counter-press interception at 49:15 feeds Player8 cross to Player9 header goal at 49:19."
+    },
+    {
+      "id": "clp_pilot_004",
+      "org_id": "org_pilot_gaffer_demo",
+      "match_id": "mtc_pilot_metrica_g2",
+      "event_id": "evt_pilot_1273",
+      "start_ms": 3440000,
+      "end_ms": 3451000,
+      "duration_ms": 11000,
+      "storage_key": "org_pilot_gaffer_demo/matches/mtc_pilot_metrica_g2/clips/clp_pilot_004.mp4",
+      "rights_source_type": "open_dataset",
+      "tags": [
+        "set_piece",
+        "corner_short",
+        "away_corner"
+      ],
+      "narrative": "Away short corner routine by Player20-Player22-Player19 at 57:21 creates shot off target at 57:28."
+    },
+    {
+      "id": "clp_pilot_005",
+      "org_id": "org_pilot_gaffer_demo",
+      "match_id": "mtc_pilot_metrica_g2",
+      "event_id": "evt_pilot_1480",
+      "start_ms": 3946000,
+      "end_ms": 3960000,
+      "duration_ms": 14000,
+      "storage_key": "org_pilot_gaffer_demo/matches/mtc_pilot_metrica_g2/clips/clp_pilot_005.mp4",
+      "rights_source_type": "open_dataset",
+      "tags": [
+        "corner",
+        "keeper_save",
+        "high_xg_chance"
+      ],
+      "narrative": "Recycled second phase after Player9 corner leads to Player10 close-range effort saved by Player25 at 65:55."
+    },
+    {
+      "id": "clp_pilot_006",
+      "org_id": "org_pilot_gaffer_demo",
+      "match_id": "mtc_pilot_metrica_g2",
+      "event_id": "evt_pilot_1672",
+      "start_ms": 4464000,
+      "end_ms": 4604000,
+      "duration_ms": 140000,
+      "storage_key": "org_pilot_gaffer_demo/matches/mtc_pilot_metrica_g2/clips/clp_pilot_006.mp4",
+      "rights_source_type": "open_dataset",
+      "tags": [
+        "penalty",
+        "handball",
+        "goal",
+        "away_goal_2"
+      ],
+      "narrative": "Player7 handball on blocked shot at 74:30 results in yellow card and Player20 converted penalty at 76:40."
+    },
+    {
+      "id": "clp_pilot_007",
+      "org_id": "org_pilot_gaffer_demo",
+      "match_id": "mtc_pilot_metrica_g2",
+      "event_id": "evt_pilot_1724",
+      "start_ms": 4830000,
+      "end_ms": 4845000,
+      "duration_ms": 15000,
+      "storage_key": "org_pilot_gaffer_demo/matches/mtc_pilot_metrica_g2/clips/clp_pilot_007.mp4",
+      "rights_source_type": "open_dataset",
+      "tags": [
+        "goal",
+        "counter_press",
+        "winner",
+        "home_goal_3"
+      ],
+      "narrative": "Player6 counter-press tackle/theft at 80:30 initiates 4-pass move finished by Player12 at 80:41."
+    }
+  ],
+  "loan_manager_policy_test_clips": [
+    {
+      "id": "clp_loan_host_001",
+      "org_id": "org_pilot_gaffer_demo",
+      "host_org_id": "org_host_partner_fc",
+      "loanee_player_id": "pl_loan_demo_01",
+      "rights_source_type": "host_club_loan_share",
+      "active_loan_link": true,
+      "expected_loan_manager_access": "allow"
+    },
+    {
+      "id": "clp_loan_licensed_002",
+      "org_id": "org_pilot_gaffer_demo",
+      "host_org_id": null,
+      "loanee_player_id": "pl_loan_demo_01",
+      "rights_source_type": "licensed_feed",
+      "active_loan_link": true,
+      "expected_loan_manager_access": "allow"
+    },
+    {
+      "id": "clp_loan_unshared_tenant_003",
+      "org_id": "org_rival_club",
+      "host_org_id": "org_rival_club",
+      "loanee_player_id": "pl_loan_demo_01",
+      "rights_source_type": "club_camera",
+      "active_loan_link": false,
+      "expected_loan_manager_access": "deny"
+    },
+    {
+      "id": "clp_loan_yt_demo_004",
+      "org_id": "org_pilot_gaffer_demo",
+      "host_org_id": null,
+      "loanee_player_id": "pl_loan_demo_01",
+      "rights_source_type": "youtube_demo",
+      "active_loan_link": true,
+      "expected_loan_manager_access": "deny"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaffer.ttechnologies.dev/contracts/clips.v1.json",
+  "title": "GAFFER Clips v1",
+  "type": "object",
+  "required": ["schema_version", "match_id", "org_id", "clips"],
+  "properties": {
+    "schema_version": {"const": "clips.v1"},
+    "match_id": {"type": "string"},
+    "org_id": {"type": "string"},
+    "clips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "event_id", "start_ms", "end_ms", "storage_key", "rights_source_type"],
+        "properties": {
+          "id": {"type": "string"},
+          "event_id": {"type": "string"},
+          "start_ms": {"type": "integer", "minimum": 0},
+          "end_ms": {"type": "integer", "minimum": 0},
+          "storage_key": {"type": "string"},
+          "rights_source_type": {"enum": ["club_camera", "user_owned", "licensed_feed", "open_dataset", "host_club_loan_share", "youtube_demo"]}
+        }
+      }
+    }
+  }
+}

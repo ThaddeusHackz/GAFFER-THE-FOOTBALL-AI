@@ -1,0 +1,6 @@
+-- =============================================================================
+-- GAFFER Migration 000 — Mandatory PostgreSQL Extensions
+-- =============================================================================
+CREATE EXTENSION IF NOT EXISTS citext;
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE EXTENSION IF NOT EXISTS pgcrypto;

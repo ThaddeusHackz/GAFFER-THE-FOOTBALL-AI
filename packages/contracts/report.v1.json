@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaffer.ttechnologies.dev/contracts/report.v1.json",
+  "title": "GAFFER Coach-Reviewed Report v1",
+  "type": "object",
+  "required": ["schema_version", "match_id", "org_id", "feature_flags", "sections", "coach_approval"],
+  "properties": {
+    "schema_version": {"const": "report.v1"},
+    "match_id": {"type": "string"},
+    "org_id": {"type": "string"},
+    "feature_flags": {"type": "object"},
+    "sections": {"type": "array"},
+    "coach_approval": {"type": "object"}
+  }
+}

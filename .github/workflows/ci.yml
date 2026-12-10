@@ -1,0 +1,53 @@
+name: GAFFER CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  pilot-and-python:
+    name: Pilot Pack & Python Red-Team Suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Pilot Match Pack Validation (30/30 Gates)
+        run: python3 evals/pilot_match_pack/run_pilot_validation.py
+      - name: Install Python deps & run pytest (when API exists)
+        run: |
+          if [ -f apps/api/requirements.txt ]; then
+            pip install -r apps/api/requirements.txt pytest httpx
+            pytest -v
+          fi
+
+  web-build:
+    name: Next.js 15 Typecheck & Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build apps/web
+        run: |
+          if [ -f apps/web/package.json ]; then
+            cd apps/web
+            npm ci
+            npm run typecheck
+            npm run build
+          fi
+
+  secret-scan:
+    name: Gitleaks Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
