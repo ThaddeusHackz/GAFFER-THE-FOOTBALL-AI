@@ -1,0 +1,64 @@
+services:
+  - type: web
+    name: gaffer-api
+    runtime: python
+    region: frankfurt
+    plan: starter
+    buildCommand: pip install -r apps/api/requirements.txt
+    startCommand: uvicorn apps.api.gaffer_api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: FEATURE_MEDICAL
+        value: "false"
+      - key: MVP_ENABLE_PA_WEB_SEARCH
+        value: "false"
+      - key: FEATURE_LLM_CALLS
+        value: "true"
+      - key: FEATURE_VOICE
+        value: "true"
+      - key: GEMINI_FLASH_MODEL
+        value: "gemini-3.8-flash"
+      - key: GEMINI_MODEL
+        value: "gemini-3.1-pro-preview"
+      - key: GROQ_TEXT_MODEL
+        value: "openai/gpt-oss-120b"
+      - key: GROQ_STT_MODEL
+        value: "whisper-large-v3-turbo"
+      - key: ELEVENLABS_MODEL
+        value: "eleven_v4_turbo"
+      - key: MAX_LLM_COST_PER_MATCH_USD
+        value: "0.75"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
+        value: "gaffer-media"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: APIFOOTBALL_KEY
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: OPENWEATHER_API_KEY
+        sync: false
