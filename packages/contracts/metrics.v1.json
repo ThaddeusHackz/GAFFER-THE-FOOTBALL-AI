@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaffer.ttechnologies.dev/contracts/metrics.v1.json",
+  "title": "GAFFER Metrics v1",
+  "type": "object",
+  "required": ["schema_version", "match_id", "org_id", "model_version", "teams", "players"],
+  "properties": {
+    "schema_version": {"const": "metrics.v1"},
+    "match_id": {"type": "string"},
+    "org_id": {"type": "string"},
+    "model_version": {"type": "string"},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "teams": {"type": "object"},
+    "players": {"type": "object"}
+  }
+}
