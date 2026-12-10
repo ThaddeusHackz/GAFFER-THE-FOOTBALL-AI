@@ -1,0 +1,219 @@
+{
+  "schema_version": "match_metadata.v1",
+  "org": {
+    "id": "org_pilot_gaffer_demo",
+    "name": "GAFFER Pilot Demo Club",
+    "slug": "gaffer-pilot-demo",
+    "plan": "pro",
+    "region": "eu"
+  },
+  "clubs": [
+    {
+      "id": "clb_pilot_home",
+      "org_id": "org_pilot_gaffer_demo",
+      "name": "Pilot Home FC (Anonymized)",
+      "country": "NL"
+    },
+    {
+      "id": "clb_pilot_away",
+      "org_id": "org_pilot_gaffer_demo",
+      "name": "Pilot Away FC (Anonymized)",
+      "country": "NL"
+    }
+  ],
+  "teams": [
+    {
+      "id": "tm_pilot_home",
+      "org_id": "org_pilot_gaffer_demo",
+      "club_id": "clb_pilot_home",
+      "name": "Pilot Home XI",
+      "age_group": "senior",
+      "gender": "men"
+    },
+    {
+      "id": "tm_pilot_away",
+      "org_id": "org_pilot_gaffer_demo",
+      "club_id": "clb_pilot_away",
+      "name": "Pilot Away XI",
+      "age_group": "senior",
+      "gender": "men"
+    }
+  ],
+  "match": {
+    "id": "mtc_pilot_metrica_g2",
+    "org_id": "org_pilot_gaffer_demo",
+    "home_team_id": "tm_pilot_home",
+    "away_team_id": "tm_pilot_away",
+    "competition": "Metrica Sports Open Sample Match #2",
+    "season": "Sample Open Dataset",
+    "status": "ready",
+    "video_asset_id": "ast_pilot_metrica_g2_events",
+    "duration_ms": 5610600,
+    "home_score": 3,
+    "away_score": 2,
+    "source": "provider",
+    "tracking_data": true,
+    "period_kickoff_video_ms": {
+      "1": 2040,
+      "2": 2719680
+    }
+  },
+  "players": [
+    {
+      "id": "pl_away_15",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_away",
+      "display_name": "Away Player 15"
+    },
+    {
+      "id": "pl_away_16",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_away",
+      "display_name": "Away Player 16"
+    },
+    {
+      "id": "pl_away_17",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_away",
+      "display_name": "Away Player 17"
+    },
+    {
+      "id": "pl_away_18",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_away",
+      "display_name": "Away Player 18"
+    },
+    {
+      "id": "pl_away_19",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_away",
+      "display_name": "Away Player 19"
+    },
+    {
+      "id": "pl_away_20",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_away",
+      "display_name": "Away Player 20"
+    },
+    {
+      "id": "pl_away_21",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_away",
+      "display_name": "Away Player 21"
+    },
+    {
+      "id": "pl_away_22",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_away",
+      "display_name": "Away Player 22"
+    },
+    {
+      "id": "pl_away_23",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_away",
+      "display_name": "Away Player 23"
+    },
+    {
+      "id": "pl_away_24",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_away",
+      "display_name": "Away Player 24"
+    },
+    {
+      "id": "pl_away_25",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_away",
+      "display_name": "Away Player 25"
+    },
+    {
+      "id": "pl_away_26",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_away",
+      "display_name": "Away Player 26"
+    },
+    {
+      "id": "pl_home_01",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_home",
+      "display_name": "Home Player 01"
+    },
+    {
+      "id": "pl_home_02",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_home",
+      "display_name": "Home Player 02"
+    },
+    {
+      "id": "pl_home_03",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_home",
+      "display_name": "Home Player 03"
+    },
+    {
+      "id": "pl_home_04",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_home",
+      "display_name": "Home Player 04"
+    },
+    {
+      "id": "pl_home_05",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_home",
+      "display_name": "Home Player 05"
+    },
+    {
+      "id": "pl_home_06",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_home",
+      "display_name": "Home Player 06"
+    },
+    {
+      "id": "pl_home_07",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_home",
+      "display_name": "Home Player 07"
+    },
+    {
+      "id": "pl_home_08",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_home",
+      "display_name": "Home Player 08"
+    },
+    {
+      "id": "pl_home_09",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_home",
+      "display_name": "Home Player 09"
+    },
+    {
+      "id": "pl_home_10",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_home",
+      "display_name": "Home Player 10"
+    },
+    {
+      "id": "pl_home_11",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_home",
+      "display_name": "Home Player 11"
+    },
+    {
+      "id": "pl_home_12",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_home",
+      "display_name": "Home Player 12"
+    },
+    {
+      "id": "pl_home_13",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_home",
+      "display_name": "Home Player 13"
+    },
+    {
+      "id": "pl_home_14",
+      "org_id": "org_pilot_gaffer_demo",
+      "team_id": "tm_pilot_home",
+      "display_name": "Home Player 14"
+    }
+  ]
+}

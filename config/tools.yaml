@@ -1,0 +1,416 @@
+# =============================================================================
+# GAFFER — Machine-Readable Tool Permissions Contract
+# Version: 1.0 (2026-11-28)
+# Paired with: config/roles.yaml & docs/05a-tool-permissions-contract.md
+#
+# Invariants:
+# 1. Default-deny: an agent can ONLY invoke tools explicitly listed in BOTH
+#    config/roles.yaml (agent.tools) AND this contract (tool.allowed_agents).
+# 2. System/delivery tools (render_video, text_to_speech) execute ONLY inside
+#    post-approval orchestrator/delivery workers, never autonomously mid-LLM run.
+# 3. Every tool returns {data, confidence, provenance, as_of} and logs every
+#    invocation to Postgres `agent_tool_calls`.
+# =============================================================================
+
+version: 1
+updated: 2026-11-28
+default_policy: deny
+response_envelope:
+  required_fields: [data, confidence, provenance, as_of]
+audit_table: agent_tool_calls
+
+tools:
+  # ---------------------------------------------------------------------------
+  # MATCH, EVENT & TRACKING READ TOOLS
+  # ---------------------------------------------------------------------------
+  get_match_summary:
+    tier: read_core
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: []
+    allowed_agents:
+      - head_coach
+      - assistant_manager
+      - performance_analyst
+      - data_analyst
+    max_rows: 1
+    tenant_isolation: org_id_rls
+    description: Returns match metadata, score, lineups, phases, and high-level team stats.
+
+  get_events:
+    tier: read_core
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: []
+    allowed_agents:
+      - head_coach
+      - first_team_coach_attack
+      - first_team_coach_defence
+      - goalkeeping_coach
+      - set_piece_coach
+      - performance_analyst
+    max_rows: 200
+    tenant_isolation: org_id_rls
+    confidence_rule: Events with confidence < 0.70 and review_status != 'confirmed' MUST be excluded from report citations or surfaced only to QA review.
+    description: Paginated canonical events filtered by type, team, player, period, or third.
+
+  get_team_metrics:
+    tier: read_core
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: []
+    allowed_agents:
+      - head_coach
+      - first_team_coach_attack
+      - first_team_coach_defence
+      - performance_analyst
+      - data_analyst
+    max_rows: 100
+    tenant_isolation: org_id_rls
+    youtube_demo_guardrail: Tracking-dependent metrics (xG from coordinates, PPDA, line height) disabled when tracking_data == false.
+    description: Team-level metrics dictionary (xG, xT, PPDA, field tilt, possession) with confidence.
+
+  get_player_metrics:
+    tier: read_core
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: []
+    allowed_agents:
+      - head_coach
+      - assistant_manager
+      - goalkeeping_coach
+      - set_piece_coach
+      - head_of_sports_science
+      - fitness_coach
+      - sports_scientist
+      - sports_nutritionist
+      - performance_analyst
+      - data_analyst
+      - chief_scout
+      - scout
+      - loan_manager
+    max_rows: 100
+    tenant_isolation: org_id_rls
+    fifa_minor_guardrail: Block recruitment-context queries for players under 16 without guardian_consent & safeguarding_policy flags.
+    description: Player metrics and position-relative percentiles across match or season windows.
+
+  get_player_profile:
+    tier: read_core
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: []
+    allowed_agents:
+      - chief_scout
+      - scout
+      - loan_manager
+    max_rows: 25
+    tenant_isolation: org_id_rls_or_licensed_catalog
+    fifa_minor_guardrail: Enforce FIFA RSTP Art. 19 minor safeguard flag for DOB < 18 years; block < 16 scouting without verified consent.
+    description: Rolling player style vector, strengths/weaknesses summary, and positional profile.
+
+  search_clips:
+    tier: read_media
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: []
+    allowed_agents:
+      - head_coach
+      - first_team_coach_attack
+      - first_team_coach_defence
+      - goalkeeping_coach
+      - set_piece_coach
+      - performance_analyst
+      - scout
+      - loan_manager
+    max_rows: 20
+    tenant_isolation: org_id_and_rights_attestation
+    rights_enforcement:
+      require_valid_attestation: true
+      forbidden_source_types: [broadcast_scraped, pirated_stream, youtube_demo]
+      watermark_on_playback: true
+      signed_url_ttl_sec: 900
+      role_overrides:
+        loan_manager:
+          allowed_source_types: [licensed_feed, open_dataset, club_camera, host_club_loan_share]
+          require_active_loan_link: true
+          block_cross_tenant_unshared: true
+          empty_result_behavior: Return empty list with provenance='no_licensed_clips_for_loanee'; agent logs gap in data_gaps.
+    description: Semantic and filter-based clip search returning clip_id, start_ms, end_ms, and signed playback reference.
+
+  get_formation_phases:
+    tier: read_core
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: []
+    allowed_agents:
+      - head_coach
+      - first_team_coach_attack
+      - first_team_coach_defence
+      - performance_analyst
+    max_rows: 50
+    tenant_isolation: org_id_rls
+    youtube_demo_guardrail: Coordinate-derived formations disabled when tracking_data == false.
+    description: Phase-segmented shapes (build_up, progression, final_third, high_press, mid_block, low_block).
+
+  get_set_pieces:
+    tier: read_core
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: []
+    allowed_agents:
+      - goalkeeping_coach
+      - set_piece_coach
+      - performance_analyst
+    max_rows: 100
+    tenant_isolation: org_id_rls
+    description: Corner, free-kick, throw-in, and penalty routines, delivery zones, marking schemes, and outcomes.
+
+  compare_teams:
+    tier: read_core
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: []
+    allowed_agents:
+      - head_coach
+      - performance_analyst
+    max_rows: 2
+    tenant_isolation: org_id_rls
+    description: Differential tactical and statistical comparison between two teams.
+
+  compare_players:
+    tier: read_core
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: [PHASE_8_RECRUITMENT]
+    allowed_agents:
+      - data_analyst
+      - chief_scout
+    max_rows: 10
+    tenant_isolation: org_id_rls_or_licensed_catalog
+    description: Side-by-side percentile and style-vector comparison (restricted to Chief Scout & Data Analyst).
+
+  find_similar_players:
+    tier: read_core
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: [PHASE_8_RECRUITMENT]
+    allowed_agents:
+      - data_analyst
+      - chief_scout
+      - scout
+    max_rows: 25
+    tenant_isolation: org_id_rls_or_licensed_catalog
+    fifa_minor_guardrail: Exclude minors < 16 without safeguarding consent; attach Art. 19 flag for ages 16-17.
+    description: Cosine similarity search over pgvector player style embeddings.
+
+  get_transfer_value:
+    tier: read_core
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: [PHASE_8_RECRUITMENT]
+    allowed_agents:
+      - data_analyst
+      - chief_scout
+      - scout
+    max_rows: 25
+    tenant_isolation: org_id_rls_or_licensed_catalog
+    description: Estimated market valuation with mandatory source and as_of date; never presented as guaranteed fee.
+
+  # ---------------------------------------------------------------------------
+  # LOAD, FIXTURES & SENSITIVE CLINICAL TOOLS
+  # ---------------------------------------------------------------------------
+  get_load_data:
+    tier: read_performance
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: []
+    allowed_agents:
+      - head_coach
+      - assistant_manager
+      - head_of_sports_science
+      - fitness_coach
+      - club_doctor
+      - physiotherapist
+      - sports_scientist
+      - sports_nutritionist
+      - soft_tissue_therapist
+      - loan_manager
+    max_rows: 200
+    tenant_isolation: org_id_rls
+    scope_redaction:
+      without_medical_read_scope: Strips clinical wellness/pain notes; returns minutes, match load, GPS/HSR/ACWR & availability status only.
+      with_medical_read_scope: Includes clinician-scoped wellness & pain flags when FEATURE_MEDICAL=true.
+    description: Match minutes, GPS/HSR/sprint metrics, ACWR, and readiness metrics.
+
+  get_injury_history:
+    tier: read_special_category_medical
+    min_autonomy: L0
+    required_user_scopes: ["medical:read"]
+    feature_flags: ["FEATURE_MEDICAL=true"]
+    allowed_agents:
+      - head_of_sports_science
+      - club_doctor
+      - physiotherapist
+    max_rows: 100
+    tenant_isolation: org_id_plus_clinician_kms_key
+    audit_policy: Every read writes an immutable audit_logs entry with user_id, reason, ip_address, and player_id.
+    llm_egress_policy: Blocked from all external LLM APIs unless org has signed medical DPA + zero-retention tier + Responsible Clinician active.
+    description: Special-category GDPR Art. 9 injury history and criteria-based RTP gate status.
+
+  get_fixtures:
+    tier: read_core
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: []
+    allowed_agents:
+      - head_coach
+      - assistant_manager
+      - head_of_sports_science
+      - fitness_coach
+      - sports_nutritionist
+      - soft_tissue_therapist
+      - player_liaison
+      - loan_manager
+    max_rows: 50
+    tenant_isolation: org_id_rls_or_global_reference
+    description: Upcoming and recent fixture schedule, rest-day intervals, and travel distance.
+
+  # ---------------------------------------------------------------------------
+  # EXTERNAL WEB & CONTEXT TOOLS (RATE-LIMITED & CACHED)
+  # ---------------------------------------------------------------------------
+  web_search:
+    tier: read_external
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: []
+    allowed_agents:
+      - player_liaison
+      - chief_scout
+      - scout
+    conditional_pilot_override:
+      performance_analyst: Disabled in MVP (match-evidence-only). May only be enabled behind MVP_ENABLE_PA_WEB_SEARCH=true for public injury/press context.
+    max_rows: 5
+    cache_ttl_sec: 86400
+    domain_blocklist: [betting_odds_sites, pirated_stream_aggregators]
+    description: Tavily public web search with 24h Redis cache; all returned claims must cite [S:url].
+
+  get_weather:
+    tier: read_external
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: ["PHASE_7_EXTERNAL_APIS"]
+    allowed_agents: []   # Reserved for Phase 7 Step 7 roll-out (fitness_coach, set_piece_coach)
+    planned_agents: [fitness_coach, set_piece_coach]
+    max_rows: 1
+    cache_ttl_sec: 3600
+    description: OpenWeatherMap venue forecast (deferred from MVP; wired in Phase 7 Step 7).
+
+  # ---------------------------------------------------------------------------
+  # VISUALIZATION, REPORT PERSISTENCE & SAFETY ESCALATION
+  # ---------------------------------------------------------------------------
+  render_pitch_diagram:
+    tier: render_artifact
+    min_autonomy: L1
+    required_user_scopes: []
+    feature_flags: []
+    allowed_agents:
+      - head_coach
+      - assistant_manager
+      - first_team_coach_attack
+      - first_team_coach_defence
+      - goalkeeping_coach
+      - set_piece_coach
+    max_rows: 10
+    tenant_isolation: org_id_rls
+    description: Renders deterministic 105x68m SVG/PNG tactical or set-piece diagrams from typed JSON specs.
+
+  render_chart:
+    tier: render_artifact
+    min_autonomy: L1
+    required_user_scopes: []
+    feature_flags: []
+    allowed_agents:
+      - performance_analyst
+      - data_analyst
+    max_rows: 10
+    tenant_isolation: org_id_rls
+    description: Renders deterministic pass networks, shot maps, pressure maps, xT surfaces, or radars as SVG/PNG.
+
+  save_report_section:
+    tier: write_draft
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: []
+    allowed_agents:
+      - head_coach
+      - assistant_manager
+      - first_team_coach_attack
+      - first_team_coach_defence
+      - goalkeeping_coach
+      - set_piece_coach
+      - head_of_sports_science
+      - fitness_coach
+      - club_doctor
+      - physiotherapist
+      - sports_scientist
+      - sports_nutritionist
+      - soft_tissue_therapist
+      - player_liaison
+      - performance_analyst
+      - data_analyst
+      - chief_scout
+      - scout
+      - loan_manager
+    max_rows: 1
+    tenant_isolation: org_id_rls
+    post_hook: Runs Citation Validator + Numeric Grounding Validator before persisting `status='draft'`. Never auto-publishes.
+    description: Persists a structured report section draft to `report_sections` awaiting human approval.
+
+  flag_for_human:
+    tier: escalation
+    min_autonomy: L0
+    required_user_scopes: []
+    feature_flags: []
+    allowed_agents:
+      - head_coach
+      - assistant_manager
+      - head_of_sports_science
+      - fitness_coach
+      - club_doctor
+      - physiotherapist
+      - sports_scientist
+      - sports_nutritionist
+      - soft_tissue_therapist
+      - player_liaison
+      - chief_scout
+      - loan_manager
+    universal_safety_fallback: Orchestrator permits any agent to emit an escalation task if confidence < 0.70, ACWR > 1.5, or policy violation occurs.
+    max_rows: 5
+    tenant_isolation: org_id_rls
+    description: Creates a human-review / clinical / safeguarding / operations escalation task.
+
+  # ---------------------------------------------------------------------------
+  # POST-APPROVAL DELIVERY ORCHESTRATOR TOOLS (NON-AGENT CALLABLE)
+  # ---------------------------------------------------------------------------
+  render_video:
+    tier: delivery_orchestrator_only
+    min_autonomy: L2
+    required_user_scopes: ["reports:export"]
+    feature_flags: ["PHASE_6_VIDEO_REEL"]
+    allowed_agents: []   # Invoked ONLY by services/delivery after human approval of report
+    rights_enforcement:
+      require_valid_attestation: true
+      forbidden_source_types: [youtube_demo, broadcast_scraped]
+      watermark_on_export: true
+    description: Remotion/FFmpeg telestrated tactical MP4 renderer (runs post-approval in worker-cpu).
+
+  text_to_speech:
+    tier: delivery_orchestrator_only
+    min_autonomy: L2
+    required_user_scopes: ["reports:export"]
+    feature_flags: []
+    allowed_agents: []   # Invoked ONLY by services/delivery on approved/draft brief text
+    cache_key: sha256(text + voice_id + model_id)
+    primary_model: eleven_v4_turbo
+    fallback_model: gemini-3.8-flash-lite-tts
+    description: Synthesizes voice brief MP3 cached by SHA-256 content hash in R2.
