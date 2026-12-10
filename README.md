@@ -82,4 +82,4 @@ python3 scripts/check_env.py
 ## Attribution & License
 
 Built by **Thaddeus Tagoe** — Founder of **TTECHNOLOGIES**.  
-Licensed under the [Apache License 2.0](./LICENSE). GAFFER is an independent open-source football intelligence operating system and is not affiliated with FIFA, UEFA, or any league or governing body.
+Licensed under the [Apache License 2.0](./LICENSE). GAFFER is an independent open-source football intelligence operating system.
