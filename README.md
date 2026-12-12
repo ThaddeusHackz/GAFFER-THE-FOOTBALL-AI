@@ -1,25 +1,58 @@
-# GAFFER — The Football Intelligence Operating System
+<div align="center">
 
-> **Video in. Cited tactical plan out.**  
-> Turn club-owned match footage and open/licensed football data into deterministic `105×68m` events, xG/xT/VAEP/PPDA analytics, and evidence-cited reports from a 19-role backroom operating system.
+<img src="apps/web/public/brand/gaffer-logo-animated.svg" alt="GAFFER Football AI Operating System Crest" width="128" />
 
-[![Pilot Validation](https://img.shields.io/badge/pilot--pack-30%2F30%20passing-22C55E?style=flat-square)](#verification--benchmarks)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-C8963E?style=flat-square)](./LICENSE)
-[![Medical Gate](https://img.shields.io/badge/FEATURE__MEDICAL-false%20(fail--closed)-3B82F6?style=flat-square)](./docs/05a-tool-permissions-contract.md)
+# GAFFER: The Next-Generation Football Intelligence Operating System
 
-Created by **Thaddeus Tagoe** — Founder of **TTECHNOLOGIES**.
+**Video in. Player strengths & weaknesses spotted. Cited tactical gameplan out. 100% Free & Open Source.**
+
+[![Pilot Validation](https://img.shields.io/badge/Pilot%20Pack-30%2F30%20Passing-006B3F?style=for-the-badge)](./evals/pilot_match_pack)
+[![19 AI Agents](https://img.shields.io/badge/Backroom%20Workforce-19%20Unique%20AI%20Agents-CE1126?style=for-the-badge)](./config/roles.yaml)
+[![Free Forever](https://img.shields.io/badge/Pricing-100%25%20Free%20%26%20Open%20Source-FCD116?style=for-the-badge&labelColor=07090C)](./LICENSE)
+[![Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-FFFFFF?style=for-the-badge&labelColor=0F1319)](./LICENSE)
+[![Medical Gate](https://img.shields.io/badge/FEATURE__MEDICAL-Fail%20Closed-006B3F?style=for-the-badge)](./docs/05a-tool-permissions-contract.md)
+
+[Live OS](https://gaffer-web-dusky.vercel.app) · [Interactive 3D Pilot Match](https://gaffer-web-dusky.vercel.app/demo) · [19 Dedicated Agent Rooms](https://gaffer-web-dusky.vercel.app/agents) · [Upload Match / Film / Records](https://gaffer-web-dusky.vercel.app/matches/new) · [Next-Gen Vision Spec](docs/19-next-gen-football-os-vision.md)
+
+</div>
 
 ---
 
-## Core Engineering Principle
+## Why GAFFER Exists
 
-**Computer vision measures. Deterministic math computes. Language models interpret — and every single claim must cite verifiable evidence.**
+Elite Champions League clubs deploy 19+ full-time analysts, tactical coaches, set-piece specialists, scouts, and sports scientists. Grassroots, academy, semi-pro, and ambitious professional clubs rarely have that budget.
 
-- **Zero Traceability = Zero Claim:** Every factual statement, inference, and lineup recommendation carries an inline citation (`[E:event_id]`, `[M:scope.metric_key]`, `[C:clip_id @ mm:ss]`, or `[S:url]`).
-- **Confidence Gating:** Events with `confidence < 0.70` and `review_status != "confirmed"` are blocked from reports and routed to the Analyst QA Console. Events in `[0.70, 0.90)` require explicit uncertainty hedging.
-- **Default-Deny Tool Contract:** Every agent run enforces `config/tools.yaml ∩ config/roles.yaml` inside `services/agents/tool_gateway.py`.
-- **Multi-Tenant Isolation:** PostgreSQL `FORCE ROW LEVEL SECURITY` with `NULLIF(current_setting('app.current_org_id', true), '')` across all tenant tables.
-- **Rights & Regulatory Hygiene:** Mandatory `rights_attestations` before media upload; `FEATURE_MEDICAL=false` fail-closed until GDPR Art. 9 DPIA & clinician sign-off; FIFA RSTP Art. 19 U16 minor protection gate; zero broadcast scraping, zero betting predictions, zero FIFA/UEFA affiliation claims.
+**GAFFER** gives **every coach, analyst, player, and club** a complete **19-agent AI Football Operating System** for free:
+- **Watch & Dissect Match Film:** Upload match videos, clips, CSV/JSON match records, scouting documents, or tactical screenshots. Spot micro-details human eyes miss: body orientation under press, half-space rest-defense gaps, goalkeeper near-post blind spots, pressing trigger delays, and individual player strengths & weaknesses.
+- **19 Dedicated Interactive Agent Command Rooms:** Click any of the 19 backroom staff members (`/agents/[roleId]`) to enter their own specialized room with role-specific telemetry, tactical checklists, live AI coaching chat, and ElevenLabs voice briefings.
+- **Interactive 3D 105x68m Tactical Pitch:** Real-time WebGL pitch with live pass networks, xT threat surfaces, shot maps, pressure contours, and clickable inline evidence citations.
+- **Always-On Floating AI Side Copilot:** Stuck on `xT`, `PPDA`, `VAEP`, or how to counter a high 4-3-3 press? Click the persistent side crest on any screen to ask GAFFER live.
+- **Zero Pricing. Zero Paywalls. Apache-2.0 Open Source.**
+
+---
+
+## Core Engineering Laws
+
+**Computer vision measures. Deterministic math computes. Language models interpret, and every single claim must cite verifiable evidence.**
+
+| Pillar | Guarantee |
+|---|---|
+| **Zero Traceability = Zero Claim** | Every tactical statement cites `[E:event_id]`, `[M:scope.metric_key]`, `[C:clip_id @ mm:ss]`, or `[S:url]`. |
+| **Confidence Gating** | Unconfirmed events `< 0.70` are blocked from reports and routed to the Analyst QA Console; `0.70-0.90` carry explicit hedging. |
+| **Default-Deny Tool Contract** | Runtime enforces `config/tools.yaml ∩ config/roles.yaml` across all 19 roles and 23 contracted tools. |
+| **Multi-Tenant Isolation** | PostgreSQL `FORCE ROW LEVEL SECURITY` with `NULLIF(current_setting('app.current_org_id', true), '')` on every tenant table. |
+| **Compliance & Ethics** | Mandatory rights attestation before upload, `FEATURE_MEDICAL=false` fail-closed, FIFA RSTP Art. 19 U16 minor protection, zero betting tips. |
+
+---
+
+## The 19 Unique AI Backroom Agents
+
+| Department | Dedicated AI Agent Workspaces |
+|---|---|
+| **Coaching & Tactical Command** | Head Coach · Assistant Manager · Attacking Coach · Defensive Coach · Goalkeeping Coach · Set Piece Coach |
+| **Analysis & Match Intelligence** | Performance Analyst · Data Analyst |
+| **Recruitment & Pathway** | Chief Scout · Scout · Loan Manager |
+| **Performance, Science & Player Care** | Fitness Coach · Sports Scientist · Sports Nutritionist · Soft Tissue Therapist · Player Liaison · Head of Sports Science *(gated)* · Club Doctor *(gated)* · Physiotherapist *(gated)* |
 
 ---
 
@@ -27,59 +60,41 @@ Created by **Thaddeus Tagoe** — Founder of **TTECHNOLOGIES**.
 
 ```text
 apps/
-  web/                     # Next.js 15 OS on Vercel (3D Tactical Pitch Landing, /demo Explorer, Club OS)
-  api/                     # FastAPI Core Gateway on Render (RLS middleware, SSE, Tool Gateway, Cost Ledger)
+  web/                     # Next.js 15 OS on Vercel (3D Pitch, 19 Agent Rooms, Upload/Train Studio, Live Copilot)
+  api/                     # FastAPI Core Gateway (RLS middleware, SSE, Tool Gateway, Cost Ledger)
 services/
-  ingest/                  # Arq CPU worker: FFmpeg 720p proxy, full-match hover sprites, Groq Whisper STT
-  cv/                      # 14-stage GPU pipeline (Modal / RunPod): TVCalib, YOLO11-x, ByteTrack, OSNet ReID
+  ingest/                  # FFmpeg 720p proxy, full-match hover sprites, Whisper STT
+  cv/                      # 14-stage GPU CV pipeline: TVCalib, YOLO11-x, ByteTrack, OSNet ReID
   analytics/               # Deterministic xG, 12x8 xT, VAEP, PPDA, Field Tilt, Pass Networks, 64d Style Vectors
-  agents/                  # 6 MVP Core -> 19-Role Backroom Workforce, Citation/Numeric/Confidence Validators
-  delivery/                # Playwright PDF reports (<30s), SHA-256 cached ElevenLabs voice briefs, clip reels
-packages/
-  contracts/               # Shared JSON Schemas (events.v1, metrics.v1, clips.v1, report.v1)
+  agents/                  # 19-Role Backroom Workforce + Citation/Numeric/Confidence Validators
+  delivery/                # PDF reports, SHA-256 cached ElevenLabs voice briefs, clip reels
 config/
-  roles.yaml               # Canonical 19-agent registry (v2.1 model pins, L0-L3 autonomy)
+  roles.yaml               # Canonical 19-agent registry
   tools.yaml               # Default-deny 23-tool permissions contract
-db/
-  migrations/              # 000_extensions.sql -> 001_core_schema.sql -> 002_complete_19_roles_tables.sql -> 003_rls.sql
-  tests/                   # Cross-tenant FORCE RLS verification proof
 evals/
-  pilot_match_pack/        # Runnable Metrica Sample Game 2 benchmark (1,941 events, 30/30 assertions)
-  red_team/                # Automated security, medical gate, minor protection & hallucination test suite
-scripts/
-  check_env.py             # Tier-0 + AI provider smoke check
+  pilot_match_pack/        # Runnable Metrica Sample Game 2 benchmark (1,941 events, 30/30 passing)
+  red_team/                # Automated security, medical gate, minor protection & hallucination suite
 ```
 
 ---
 
-## Verification & Benchmarks
+## Run Verification Locally
 
 ```bash
 # 1. Canonical Metrica Sample Game 2 benchmark (30/30 gates)
 python3 evals/pilot_match_pack/run_pilot_validation.py
 
-# 2. Backend analytics, ToolGateway & Red-Team compliance suite
-pytest -v
+# 2. Security, medical gate & hallucination red-team suite
+pytest
 
-# 3. Next.js 15 GAFFER AI OS local dev
+# 3. Web OS (Next.js 15)
 cd apps/web && npm install && npm run dev
-
-# 4. Environment & provider smoke test
-python3 scripts/check_env.py
 ```
 
 ---
 
-## Deployment Split
+<div align="center">
 
-- **Vercel (`apps/web`):** Public 3D landing page, zero-login `/demo` Pilot Match Explorer, Supabase Auth SSR, and authenticated Club Intelligence OS workspace.
-- **Render (`apps/api`, `services/*`):** FastAPI Core API, deterministic analytics, LangGraph agent orchestrator, and CPU media/delivery workers (`render.yaml`).
-- **Supabase (`eu-central-1`):** PostgreSQL 16/17 + `pgvector` + `citext` + Auth + `FORCE ROW LEVEL SECURITY`.
-- **Cloudflare R2 (`EU`) + Upstash Redis (`eu-central-1`):** Zero-egress media storage and Arq task queues / 24h search cache.
+Built by **Thaddeus Tagoe**, Founder of **TTECHNOLOGIES** · Apache-2.0 Open Source
 
----
-
-## Attribution & License
-
-Built by **Thaddeus Tagoe** — Founder of **TTECHNOLOGIES**.  
-Licensed under the [Apache License 2.0](./LICENSE). GAFFER is an independent open-source football intelligence operating system.
+</div>
