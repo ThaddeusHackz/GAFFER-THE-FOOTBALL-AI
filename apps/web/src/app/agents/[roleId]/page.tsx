@@ -17,7 +17,7 @@ interface ChatTurn {
 export default function AgentWorkspaceRoom() {
   const params = useParams<{ roleId: string }>();
   const roleId = String(params?.roleId || "");
-  const agent = agentsRegistry.agents.find((a) => a.id === roleId);
+  const foundAgent = agentsRegistry.agents.find((a) => a.id === roleId);
   const profile = getAgentProfile(roleId);
 
   const [messages, setMessages] = useState<ChatTurn[]>([]);
@@ -26,7 +26,7 @@ export default function AgentWorkspaceRoom() {
   const [voiceOn, setVoiceOn] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  if (!agent) {
+  if (!foundAgent) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 text-center">
         <h1 className="font-serif text-3xl text-white">Agent room not found</h1>
@@ -37,6 +37,8 @@ export default function AgentWorkspaceRoom() {
       </div>
     );
   }
+
+  const agent = foundAgent;
 
   const accentBorder =
     profile.accent === "crimson"
@@ -116,7 +118,6 @@ export default function AgentWorkspaceRoom() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left rail: switch across all 19 unique rooms */}
         <aside className="hidden lg:col-span-3 lg:block">
           <div className="gaffer-glass rounded-xl p-3">
             <div className="mb-2 px-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-gold">
@@ -144,7 +145,6 @@ export default function AgentWorkspaceRoom() {
           </div>
         </aside>
 
-        {/* Main unique agent workspace */}
         <div className="space-y-5 lg:col-span-9">
           <header className={`gaffer-glass rounded-2xl border p-6 ${accentBorder}`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -185,7 +185,6 @@ export default function AgentWorkspaceRoom() {
             </div>
           </header>
 
-          {/* Upload club records/notes directly into this agent's room */}
           <section className="gaffer-glass rounded-xl p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -211,7 +210,6 @@ export default function AgentWorkspaceRoom() {
             />
           </section>
 
-          {/* Live AI Specialist Coaching Console */}
           <section className="gaffer-glass flex flex-col overflow-hidden rounded-2xl border border-border">
             <div className="flex items-center justify-between border-b border-border bg-charcoal/90 px-5 py-3">
               <div className="flex items-center gap-2">
