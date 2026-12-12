@@ -1,46 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Lock, Play, ShieldAlert, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Lock, Play, ShieldAlert, ShieldCheck } from "lucide-react";
 import { agentsRegistry } from "@/lib/pilot";
+import { getAgentProfile } from "@/lib/agent-profiles";
 
 const PRESET_TESTS = [
-  {
-    label: "Medical Gate (403 Expected)",
-    agent_id: "club_doctor",
-    tool_name: "get_injury_history",
-    payload: {},
-  },
-  {
-    label: "PA Web Search MVP Lock (403 Expected)",
-    agent_id: "performance_analyst",
-    tool_name: "web_search",
-    payload: { query: "opponent injuries" },
-  },
-  {
-    label: "FIFA Art. 19 U16 Minor Block (403 Expected)",
-    agent_id: "scout",
-    tool_name: "find_similar_players",
-    payload: { age: 15, guardian_consent_verified: false },
-  },
-  {
-    label: "Loan Manager YouTube Demo Block (403 Expected)",
-    agent_id: "loan_manager",
-    tool_name: "search_clips",
-    payload: { rights_source_type: "youtube_demo", active_loan_link: true, org_id: "org_pilot_gaffer_demo" },
-  },
-  {
-    label: "Loan Manager Host Share Allow (200 Expected)",
-    agent_id: "loan_manager",
-    tool_name: "search_clips",
-    payload: { rights_source_type: "host_club_loan_share", active_loan_link: true, org_id: "org_pilot_gaffer_demo" },
-  },
-  {
-    label: "MVP Core PA Get Events (200 Expected)",
-    agent_id: "performance_analyst",
-    tool_name: "get_events",
-    payload: { match_id: "mtc_pilot_metrica_g2" },
-  },
+  { label: "Medical Gate (403 Expected)", agent_id: "club_doctor", tool_name: "get_injury_history", payload: {} },
+  { label: "PA Web Search MVP Lock (403 Expected)", agent_id: "performance_analyst", tool_name: "web_search", payload: { query: "opponent injuries" } },
+  { label: "FIFA Art. 19 U16 Minor Block (403 Expected)", agent_id: "scout", tool_name: "find_similar_players", payload: { age: 15, guardian_consent_verified: false } },
+  { label: "Loan Manager YouTube Demo Block (403 Expected)", agent_id: "loan_manager", tool_name: "search_clips", payload: { rights_source_type: "youtube_demo", active_loan_link: true, org_id: "org_pilot_gaffer_demo" } },
+  { label: "Loan Manager Host Share Allow (200 Expected)", agent_id: "loan_manager", tool_name: "search_clips", payload: { rights_source_type: "host_club_loan_share", active_loan_link: true, org_id: "org_pilot_gaffer_demo" } },
+  { label: "MVP Core PA Get Events (200 Expected)", agent_id: "performance_analyst", tool_name: "get_events", payload: { match_id: "mtc_pilot_metrica_g2" } },
 ];
 
 export default function AgentsPage() {
@@ -70,14 +42,14 @@ export default function AgentsPage() {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-brass">
-            config/roles.yaml &cap; config/tools.yaml
+          <p className="font-mono text-xs uppercase tracking-widest text-gold">
+            19 UNIQUE AI BACKROOM ROOMS · CLICK ANY AGENT TO ENTER
           </p>
-          <h1 className="mt-1 font-serif text-3xl font-medium text-parchment">
-            19-Role Backroom Workforce &amp; Default-Deny Gateway
+          <h1 className="mt-1 font-serif text-3xl font-medium text-white">
+            19-Role Backroom Workforce &amp; Command Rooms
           </h1>
           <p className="mt-1.5 text-sm text-muted">
-            Every role is bound to strict tool intersections, autonomy bounds (L0–L3), and live compliance guards.
+            Click any specialist card below to open their dedicated AI room with live coaching chat, club record upload, ElevenLabs voice briefings, and contracted tools.
           </p>
         </div>
 
@@ -85,7 +57,7 @@ export default function AgentsPage() {
           {(
             [
               ["all", `All (${agentsRegistry.agents.length})`],
-              ["mvp", `MVP Core (${agentsRegistry.agents.filter((a) => a.mvp_core).length})`],
+              ["mvp", `Core Active (${agentsRegistry.agents.filter((a) => a.mvp_core).length})`],
               ["medical", `Medical Locked (${agentsRegistry.agents.filter((a) => a.medical_gated).length})`],
             ] as const
           ).map(([id, label]) => (
@@ -94,9 +66,7 @@ export default function AgentsPage() {
               type="button"
               onClick={() => setFilter(id)}
               className={`rounded-md px-3 py-1.5 ${
-                filter === id
-                  ? "bg-parchment font-semibold text-charcoal"
-                  : "border border-border bg-surface text-muted hover:text-ink"
+                filter === id ? "bg-gold font-semibold text-canvas" : "border border-border bg-surface text-muted hover:text-white"
               }`}
             >
               {label}
@@ -105,19 +75,76 @@ export default function AgentsPage() {
         </div>
       </div>
 
-      <section className="mt-6 rounded-xl border border-border bg-surface p-5">
+      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {visibleAgents.map((agent) => {
+          const prof = getAgentProfile(agent.id);
+          const accent =
+            prof.accent === "crimson"
+              ? "border-crimson/45 hover:border-crimson"
+              : prof.accent === "emerald"
+              ? "border-emeraldAccent/45 hover:border-emeraldAccent"
+              : "border-gold/45 hover:border-gold";
+          return (
+            <Link
+              key={agent.id}
+              href={`/agents/${agent.id}`}
+              className={`gaffer-card-hover group flex flex-col justify-between rounded-xl border bg-surface/90 p-5 ${accent}`}
+            >
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-gold">
+                      {agent.department}
+                    </span>
+                    <h3 className="mt-0.5 text-base font-semibold text-white group-hover:text-gold">
+                      {agent.name}
+                    </h3>
+                    <div className="mt-0.5 text-[11px] font-medium text-muted">{prof.roomTitle}</div>
+                  </div>
+                  {agent.medical_gated ? (
+                    <span className="inline-flex items-center gap-1 rounded border border-crimson/50 bg-crimson/15 px-2 py-0.5 font-mono text-[10px] text-crimson">
+                      <Lock className="h-2.5 w-2.5" /> LOCKED
+                    </span>
+                  ) : (
+                    <span className="rounded border border-emeraldAccent/45 bg-pitch/25 px-2 py-0.5 font-mono text-[10px] text-emeraldAccent">
+                      LIVE ROOM
+                    </span>
+                  )}
+                </div>
+
+                <p className="mt-3 text-xs leading-relaxed text-muted">{agent.mission}</p>
+
+                <div className="mt-3 flex flex-wrap gap-1">
+                  {prof.signatureSignals.map((sig) => (
+                    <span key={sig} className="rounded border border-border bg-canvas px-2 py-0.5 font-mono text-[10px] text-ink">
+                      {sig}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-4 flex items-center justify-between border-t border-border/70 pt-3 font-mono text-[11px]">
+                <span className="text-muted">{agent.autonomy} · {agent.tools.length} tools</span>
+                <span className="inline-flex items-center gap-1 font-semibold text-gold transition-transform group-hover:translate-x-0.5">
+                  Open Room <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+
+      <section className="mt-10 rounded-xl border border-border bg-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-parchment">
-              Live Default-Deny Tool Gateway Probe (`POST /api/agents/authorize`)
+            <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-white">
+              Live Default-Deny Tool Gateway Probe (POST /api/agents/authorize)
             </h2>
             <p className="mt-1 text-xs text-muted">
-              Click any real policy case below to verify runtime HTTP 403 / 200 enforcement directly against our contract engine.
+              Verify real-time HTTP 403 / 200 policy enforcement directly against config/roles.yaml and config/tools.yaml.
             </p>
           </div>
-          <span className="font-mono text-[11px] text-emeraldAccent">
-            {agentsRegistry.tools.length} Tools Contracted
-          </span>
+          <span className="font-mono text-[11px] text-emeraldAccent">{agentsRegistry.tools.length} Tools Contracted</span>
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -126,93 +153,24 @@ export default function AgentsPage() {
               key={p.label}
               type="button"
               onClick={() => runPolicyTest(p)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-canvas px-3 py-1.5 font-mono text-[11px] text-ink transition-colors hover:border-brass"
+              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-canvas px-3 py-1.5 font-mono text-[11px] text-ink hover:border-gold"
             >
-              <Play className="h-3 w-3 text-brass" />
+              <Play className="h-3 w-3 text-gold" />
               {runningLabel === p.label ? "Running..." : p.label}
             </button>
           ))}
         </div>
 
         {testResult && (
-          <div
-            className={`mt-4 rounded-lg border p-4 font-mono text-xs ${
-              testResult.status === 200
-                ? "border-emeraldAccent/50 bg-emeraldAccent/10"
-                : "border-crimson/50 bg-crimson/10"
-            }`}
-          >
+          <div className={`mt-4 rounded-lg border p-4 font-mono text-xs ${testResult.status === 200 ? "border-emeraldAccent/50 bg-pitch/20" : "border-crimson/50 bg-crimson/10"}`}>
             <div className="flex items-center gap-2 font-semibold">
-              {testResult.status === 200 ? (
-                <ShieldCheck className="h-4 w-4 text-emeraldAccent" />
-              ) : (
-                <ShieldAlert className="h-4 w-4 text-crimson" />
-              )}
+              {testResult.status === 200 ? <ShieldCheck className="h-4 w-4 text-emeraldAccent" /> : <ShieldAlert className="h-4 w-4 text-crimson" />}
               <span>HTTP {testResult.status}</span>
             </div>
-            <pre className="mt-2 overflow-auto text-[11px] text-ink">
-              {JSON.stringify(testResult.body, null, 2)}
-            </pre>
+            <pre className="mt-2 overflow-auto text-[11px] text-ink">{JSON.stringify(testResult.body, null, 2)}</pre>
           </div>
         )}
       </section>
-
-      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {visibleAgents.map((agent) => (
-          <div
-            key={agent.id}
-            className={`flex flex-col justify-between rounded-lg border p-5 ${
-              agent.medical_gated
-                ? "border-crimson/40 bg-surface/80"
-                : agent.mvp_core
-                ? "border-emeraldAccent/30 bg-surface"
-                : "border-border bg-surface/70"
-            }`}
-          >
-            <div>
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="font-mono text-[10px] uppercase text-muted">
-                    {agent.department}
-                  </span>
-                  <h3 className="text-base font-semibold text-parchment">{agent.name}</h3>
-                </div>
-                {agent.medical_gated ? (
-                  <span className="inline-flex items-center gap-1 rounded border border-crimson/40 bg-crimson/10 px-2 py-0.5 font-mono text-[10px] text-crimson">
-                    <Lock className="h-2.5 w-2.5" /> LOCKED
-                  </span>
-                ) : agent.mvp_core ? (
-                  <span className="rounded border border-emeraldAccent/40 bg-emeraldAccent/10 px-2 py-0.5 font-mono text-[10px] text-emeraldAccent">
-                    MVP CORE
-                  </span>
-                ) : (
-                  <span className="rounded border border-border bg-canvas px-2 py-0.5 font-mono text-[10px] text-muted">
-                    V1 / V2
-                  </span>
-                )}
-              </div>
-
-              <p className="mt-2.5 text-xs leading-relaxed text-muted">{agent.mission}</p>
-
-              <div className="mt-3 flex flex-wrap gap-1">
-                {agent.tools.map((t) => (
-                  <span
-                    key={t}
-                    className="rounded border border-border bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-ink"
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-4 flex items-center justify-between border-t border-border/70 pt-3 font-mono text-[10px] text-muted">
-              <span>{agent.autonomy} &middot; {agent.model}</span>
-              <span>Approver: {agent.approver}</span>
-            </div>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
