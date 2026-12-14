@@ -8,7 +8,7 @@
 
 [![Pilot Validation](https://img.shields.io/badge/Pilot%20Pack-30%2F30%20Passing-006B3F?style=for-the-badge)](./evals/pilot_match_pack)
 [![19 AI Agents](https://img.shields.io/badge/Backroom%20Workforce-19%20Unique%20AI%20Agents-CE1126?style=for-the-badge)](./config/roles.yaml)
-[![Free Forever](https://img.shields.io/badge/Pricing-100%25%20Free%20%26%20Open%20Source-FCD116?style=for-the-badge&labelColor=07090C)](./LICENSE)
+[![Free Forever](https://img.shields.io/badge/Pricing-100%25%20Free%20%26%20Open%20Source-FCD116?style=for-the-badge&labelColor=0B0F14)](./LICENSE)
 [![Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-FFFFFF?style=for-the-badge&labelColor=0F1319)](./LICENSE)
 [![Medical Gate](https://img.shields.io/badge/FEATURE__MEDICAL-Fail%20Closed-006B3F?style=for-the-badge)](./docs/05a-tool-permissions-contract.md)
 
@@ -78,6 +78,39 @@ evals/
 
 ---
 
+## Design: White Theme + Motion Engine
+
+The web OS uses a clean **white theme** with the Crimson / Gold / Pitch-Green tricolor and a global motion engine:
+scroll-reveal with stagger, route transitions, 3D card tilt & spotlight, magnetic CTAs, animated gradient headlines,
+scroll progress, cursor spotlight, click ripples, count-up stats and floating particles - all **disabled automatically
+under `prefers-reduced-motion`**. See [docs/20-design-system-white-theme-and-motion.md](docs/20-design-system-white-theme-and-motion.md).
+
+---
+
+## Documentation Index
+
+| Doc | Purpose |
+|---|---|
+| [05a Tool Permissions Contract](docs/05a-tool-permissions-contract.md) | Default-deny tool matrix for all 19 roles |
+| [10a Agreed MVP Schedule](docs/10a-agreed-mvp-schedule.md) | Delivery plan |
+| [17 Master AI Build Prompt](docs/17-master-ai-build-prompt.md) | Platform build spec |
+| [18 Master AI Website Build Prompt](docs/18-master-ai-website-build-prompt.md) | Website spec (colour tokens superseded by doc 20) |
+| [19 Next-Gen Vision](docs/19-next-gen-football-os-vision.md) | Product vision |
+| [20 Design System & Motion](docs/20-design-system-white-theme-and-motion.md) | White theme tokens + animation engine |
+
+---
+
+## Environment
+
+```bash
+cp .env.example .env          # fill in the keys you need
+python3 scripts/check_env.py  # validates required variables
+```
+
+Deploy targets: `apps/web` on **Vercel**, API/services via [`render.yaml`](render.yaml), database migrations in [`db/migrations`](db/migrations) (Supabase/Postgres).
+
+---
+
 ## Run Verification Locally
 
 ```bash
@@ -89,6 +122,9 @@ pytest
 
 # 3. Web OS (Next.js 15)
 cd apps/web && npm install && npm run dev
+
+# 4. Web typecheck + production build (same as CI)
+cd apps/web && npm run typecheck && npm run build
 ```
 
 ---
