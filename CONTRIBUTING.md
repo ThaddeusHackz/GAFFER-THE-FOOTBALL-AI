@@ -7,3 +7,4 @@
    - `pytest -v` (analytics, tool gateway, citation validators, and red-team compliance suite)
    - `cd apps/web && npm run typecheck && npm run build`
 4. Keep `config/roles.yaml` and `config/tools.yaml` in strict 1:1 parity.
+5. UI changes must follow `docs/20-design-system-white-theme-and-motion.md`: use colour tokens (no hard-coded hex), and keep every animation behind `prefers-reduced-motion`.
