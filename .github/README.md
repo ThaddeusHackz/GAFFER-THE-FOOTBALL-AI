@@ -1,15 +1,27 @@
 ![GAFFER](../apps/web/public/brand/gaffer-logo-animated.svg)
 
-# GAFFER · Football analytics
+# GAFFER · Football intelligence
 
-[Open the pitch](https://gaffer-web-dusky.vercel.app) · [Setup, architecture and 19 backroom roles](../README.md)
+**Which pass changed the match, even if it never became an assist?** Study the build-up on a 105 × 68 m pitch, then check the numbers behind the tactical commentary.
 
-Explore match events on a 105 × 68 m pitch. GAFFER separates deterministic calculations from AI commentary so you can check a tactical claim against the numbers.
+[Open the pitch](https://gaffer-web-dusky.vercel.app) · [19 backroom roles](../config/roles.yaml) · [Pilot match](../evals/pilot_match_pack) · [Engineering guide](../README.md)
 
-| Question | Metric |
-|---|---|
-| How good was the shot? | **xG** estimates scoring probability. |
-| Did the pass improve the position? | **xT** measures the change in attacking threat. |
-| How aggressively did the side press? | **PPDA** counts opposition passes per defensive action in the defined zone. |
+## Follow one possession
 
-Try comparing a dangerous pass that never led to a shot with a low-quality attempt. The two events tell different stories in xT and xG.
+| Moment | What to inspect | What it tells you |
+|---|---|---|
+| A midfielder breaks the lines | **xT** · expected threat | How much the move changed the value of the position |
+| A forward shoots | **xG** · expected goals | Estimated scoring probability for that chance |
+| The opposition builds from deep | **PPDA** · passes per defensive action | A pressing indicator across a defined zone and period |
+
+A dangerous pass can add threat without producing a shot. Keep the calculated values separate from the explanation an AI role gives them.
+
+## Reproduce the analysis
+
+Follow the [environment notes](../README.md#environment), then run the Metrica Sample Game 2 check from the root:
+
+```sh
+python3 evals/pilot_match_pack/run_pilot_validation.py
+```
+
+For the Next.js pitch, run `cd apps/web && npm install && npm run dev`. When reporting a mismatch, include the match, event time, metric and expected value. [Contributing](../CONTRIBUTING.md) · [License](../LICENSE)
