@@ -12,7 +12,20 @@ const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', 
 export const viewport = { themeColor: '#FFFFFF', colorScheme: 'light' as const };
 export const metadata: Metadata = {
   title: 'TACTICA | The Football Intelligence Operating System',
+  applicationName: 'TACTICA',
   description: 'Review match footage, explore tactics and prepare training with 19 football specialists. Built by TTECHNOLOGIES.',
+  icons: { icon: { url: '/brand/tactica-logo-animated.svg', type: 'image/svg+xml' } },
+  openGraph: {
+    title: 'TACTICA | The Football Intelligence Operating System',
+    description: 'Review match footage, explore tactics and prepare training with 19 football specialists.',
+    siteName: 'TACTICA',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'TACTICA | The Football Intelligence Operating System',
+    description: 'Review match footage, explore tactics and prepare training with 19 football specialists.',
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -27,7 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         }
       `}</style>
       <div aria-hidden="true" className="tactica-intro">
-        <span style={{width:96,height:96,background:'center/contain no-repeat url(/brand/gaffer-logo-animated.svg)'}} />
+        <span style={{width:96,height:96,background:'center/contain no-repeat url(/brand/tactica-logo-animated.svg)'}} />
         TACTICA
       </div>
       <MotionLayer />
