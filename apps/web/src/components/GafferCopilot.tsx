@@ -1,193 +1,95 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { MessageSquare, Send, Volume2, X, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { Send, Volume2, X } from 'lucide-react';
 
-interface Msg {
-  role: "user" | "assistant";
-  content: string;
-  audioUrl?: string;
-  meta?: string;
-}
+type Msg = { role: 'user' | 'assistant'; content: string; audioUrl?: string; meta?: string };
+const prompts = ['Explain xG, xT, VAEP and PPDA', 'Which specialist can help beat a 4-3-3 press?', 'How do I upload match film and records?', 'How should I review the Metrica pilot match?'];
+const crest = <img src="/brand/tactica-logo-animated.svg" alt="" width={30} height={30} />;
 
-const QUICK_ASKS = [
-  "Explain xG, xT, VAEP & PPDA simply",
-  "Which of the 19 agents helps beat a 4-3-3 high press?",
-  "How do I upload match film & CSV records?",
-  "Spot weak points in the Metrica pilot match",
-];
-
+// Keep the existing named export for layout imports.
 export function GafferCopilot() {
   const [open, setOpen] = useState(false);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
-  const [voiceOn, setVoiceOn] = useState(false);
-  const [messages, setMessages] = useState<Msg[]>([
-    {
-      role: "assistant",
-      content:
-        "Welcome to GAFFER OS. Click any quick question below or ask me anything about tactics, metrics, uploading your footage/records, or which of the 19 backroom AI agents to open.",
-    },
-  ]);
-
-  async function ask(promptText?: string) {
-    const q = (promptText ?? input).trim();
-    if (!q || busy) return;
-    setInput("");
-    const nextHistory = [...messages, { role: "user" as const, content: q }];
-    setMessages(nextHistory);
+  const [voice, setVoice] = useState(false);
+  const [error, setError] = useState('');
+  const [messages, setMessages] = useState<Msg[]>([{role: 'assistant', content: 'Welcome to TACTICA. Ask about tactics, match metrics or which of the 19 specialists to consult.'}]);
+  const field = useRef<HTMLInputElement>(null);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const log = useRef<HTMLDivElement>(null);
+  const restore = useRef(false);
+  useEffect(() => {
+    if (open) field.current?.focus();
+    else if (restore.current) launcher.current?.focus();
+    restore.current = false;
+  }, [open]);
+  useEffect(() => {
+    const el = log.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [open, messages, busy, error]);
+  function close() {
+    restore.current = true;
+    setOpen(false);
+  }
+  async function ask(prompt?: string) {
+    const message = (prompt ?? input).trim();
+    if (!message || busy) return;
+    const next: Msg[] = [...messages, {role: 'user', content: message}];
+    setMessages(next);
+    if (prompt === undefined) setInput('');
+    setError('');
     setBusy(true);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 90000);
     try {
-      const res = await fetch("/api/agents/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          copilotMode: true,
-          message: q,
-          voice: voiceOn,
-          history: nextHistory.slice(-6).map((m) => ({ role: m.role, content: m.content })),
-        }),
+      const res = await fetch('/api/agents/chat', {
+        method: 'POST', signal: controller.signal,
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({copilotMode: true, message, voice,
+          history: next.slice(-6).map(({role, content}) => ({role, content}))}),
       });
-      const data = await res.json();
-      if (!data.ok) {
-        setMessages((cur) => [...cur, { role: "assistant", content: data.error || "Could not reach GAFFER AI right now." }]);
-      } else {
-        setMessages((cur) => [
-          ...cur,
-          { role: "assistant", content: data.reply, audioUrl: data.audioUrl, meta: `${data.provider} · ${data.model}` },
-        ]);
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok || typeof data.reply !== 'string' || !data.reply.trim()) {
+        setError(res.status === 429 ? 'Too many requests. Wait a moment before retrying.' : 'TACTICA could not answer. Please try again.');
+        return;
       }
+      setMessages([...next, {role: 'assistant', content: data.reply, audioUrl: data.audioUrl, meta: [data.provider, data.model].filter(Boolean).join(' · ')}]);
     } catch {
-      setMessages((cur) => [...cur, { role: "assistant", content: "Network error reaching /api/agents/chat." }]);
+      setError(controller.signal.aborted ? 'The request timed out. Try a shorter question.' : 'Connection lost. Check your network and try again.');
     } finally {
+      window.clearTimeout(timer);
       setBusy(false);
     }
   }
-
-  return (
-    <div className="no-print fixed bottom-5 right-5 z-50">
-      {!open ? (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Open GAFFER Live AI Assistant"
-          className="group flex items-center gap-2.5 rounded-full border border-gold/60 bg-charcoal/95 px-4 py-2.5 text-white shadow-2xl backdrop-blur-xl transition-transform hover:scale-105 hover:border-gold"
-        >
-          <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-surface">
-            <img src="/brand/gaffer-logo-animated.svg" alt="" width={26} height={26} />
-            <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emeraldAccent ring-2 ring-charcoal" />
-          </span>
-          <div className="text-left">
-            <div className="font-mono text-[11px] font-bold tracking-wider text-gold">ASK GAFFER AI</div>
-            <div className="text-[11px] text-muted">Live tactical &amp; OS guide</div>
-          </div>
-          <MessageSquare className="h-4 w-4 text-crimson transition-transform group-hover:translate-x-0.5" />
-        </button>
-      ) : (
-        <aside
-          aria-label="GAFFER Live AI Side Assistant"
-          className="gaffer-glass flex h-[540px] w-[360px] max-w-[92vw] flex-col overflow-hidden rounded-2xl border border-gold/40 shadow-2xl"
-        >
-          <div className="tricolor-bar" />
-          <div className="flex items-center justify-between border-b border-border bg-charcoal/90 px-4 py-3">
-            <div className="flex items-center gap-2.5">
-              <img src="/brand/gaffer-logo-animated.svg" alt="GAFFER" width={28} height={28} />
-              <div>
-                <div className="flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-white">
-                  <span>GAFFER COPILOT</span>
-                  <Sparkles className="h-3 w-3 text-gold" />
-                </div>
-                <div className="text-[11px] text-emeraldAccent">Live AI guide · 19-agent router</div>
-              </div>
-            </div>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setVoiceOn((v) => !v)}
-                title="Toggle ElevenLabs voice readout"
-                className={`rounded-md border px-2 py-1 font-mono text-[10px] ${
-                  voiceOn ? "border-gold bg-gold/20 text-gold" : "border-border text-muted hover:text-white"
-                }`}
-              >
-                <Volume2 className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Close GAFFER assistant"
-                className="rounded-md p-1.5 text-muted hover:bg-surface hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-
-          <div className="flex-1 space-y-3 overflow-y-auto p-3.5 text-xs">
-            {messages.map((m, idx) => (
-              <div key={idx} className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}>
-                <div
-                  className={`max-w-[88%] whitespace-pre-wrap rounded-xl px-3 py-2 leading-relaxed ${
-                    m.role === "user"
-                      ? "bg-crimson text-white"
-                      : "border border-border bg-surface text-ink"
-                  }`}
-                >
-                  {m.content}
-                </div>
-                {m.audioUrl && <audio controls src={m.audioUrl} className="mt-1.5 h-8 w-full" />}
-                {m.meta && <span className="mt-1 font-mono text-[10px] text-muted">{m.meta}</span>}
-              </div>
-            ))}
-            {busy && <div className="font-mono text-[11px] text-gold">Analyzing match intelligence...</div>}
-          </div>
-
-          <div className="border-t border-border bg-charcoal/80 px-3 py-2">
-            <div className="mb-2 flex flex-wrap gap-1.5">
-              {QUICK_ASKS.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => ask(q)}
-                  className="rounded-full border border-border bg-surface px-2.5 py-1 text-[10.5px] text-muted hover:border-gold/50 hover:text-white"
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                ask();
-              }}
-              className="flex gap-1.5"
-            >
-              <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask anything about football, tactics, or GAFFER..."
-                className="flex-1 rounded-lg border border-border bg-canvas px-3 py-2 text-xs text-white outline-none focus:border-gold"
-              />
-              <button
-                type="submit"
-                disabled={busy || !input.trim()}
-                className="inline-flex items-center justify-center rounded-lg bg-gold px-3 py-2 text-canvas transition-opacity hover:opacity-90 disabled:opacity-40"
-                aria-label="Send question"
-              >
-                <Send className="h-3.5 w-3.5" />
-              </button>
-            </form>
-            <div className="mt-1.5 flex items-center justify-between font-mono text-[10px] text-muted">
-              <Link href="/agents" onClick={() => setOpen(false)} className="hover:text-gold">
-                Open 19 Agent Rooms →
-              </Link>
-              <Link href="/matches/new" onClick={() => setOpen(false)} className="hover:text-emeraldAccent">
-                Upload Film / Records →
-              </Link>
-            </div>
-          </div>
-        </aside>
-      )}
-    </div>
-  );
+  return <div className="no-print fixed bottom-3 right-3 z-50 sm:bottom-5 sm:right-5">
+    {!open ? <button type="button" ref={launcher} onClick={() => setOpen(true)} aria-label="Open TACTICA Copilot" className="flex items-center gap-2 rounded-full border border-gold bg-charcoal px-4 py-2 text-sm font-bold text-white shadow-xl">{crest} Ask TACTICA</button> :
+    <aside aria-label="TACTICA Copilot" onKeyDown={e => {if (e.key === 'Escape') close();}} className="flex h-[540px] max-h-[calc(100dvh-3rem)] w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-gray-300 bg-white text-sm text-gray-900 shadow-2xl">
+      <div className="tricolor-bar" />
+      <header className="flex shrink-0 items-center gap-2 bg-charcoal p-2 text-white">{crest}<strong className="flex-1">TACTICA Copilot</strong>
+        <button type="button" aria-label="ElevenLabs voice readout" aria-pressed={voice} onClick={() => setVoice(v => !v)} className={voice ? 'rounded bg-gold p-3 text-black' : 'p-3'}><Volume2 size={18}/></button>
+        <button type="button" aria-label="Close TACTICA Copilot" onClick={close} className="p-3"><X size={18}/></button>
+      </header>
+      <div ref={log} role="log" aria-label="Conversation" tabIndex={0} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+        {messages.map((m,i) => <div key={i} className={`max-w-[92%] whitespace-pre-wrap break-words rounded-xl p-3 ${m.role === 'user' ? 'ml-auto bg-charcoal text-white' : 'bg-gray-100'}`}>
+          <span className="sr-only">{m.role === 'user' ? 'You: ' : 'TACTICA: '}</span>{m.content}
+          {m.audioUrl && <audio controls src={m.audioUrl} className="mt-2 w-full"/>}
+          {m.meta && <small className="mt-2 block text-gray-600">{m.meta}</small>}
+        </div>)}
+        {messages.length === 1 && prompts.map(q => <button key={q} type="button" className="block rounded-lg border p-2 text-left hover:border-gold" onClick={() => ask(q)}>{q}</button>)}
+        {busy && <p role="status">Waiting for TACTICA…</p>}
+        {error && <p role="alert" className="text-red-800">{error}</p>}
+      </div>
+      <form className="flex shrink-0 gap-2 border-t p-2" onSubmit={e => {e.preventDefault(); void ask();}}>
+        <input ref={field} aria-label="Question for TACTICA" placeholder="Ask about tactics…" value={input} onChange={e => setInput(e.target.value)} className="min-w-0 flex-1 rounded-lg border bg-white px-2 text-base text-gray-900"/>
+        <button type="submit" disabled={busy || !input.trim()} aria-label="Send question" className="rounded-lg bg-gold p-3 text-black disabled:opacity-50"><Send size={18}/></button>
+      </form>
+      <nav aria-label="Copilot shortcuts" className="flex shrink-0 justify-around gap-1 pb-2 text-xs underline">
+        <Link href="/agents" onClick={() => setOpen(false)}>Agent rooms</Link>
+        <Link href="/evidence" onClick={() => setOpen(false)}>Evidence</Link>
+        <Link href="/matches/new" onClick={() => setOpen(false)}>Upload film</Link>
+      </nav>
+    </aside>}
+  </div>;
 }
